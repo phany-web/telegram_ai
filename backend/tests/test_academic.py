@@ -114,9 +114,14 @@ def test_export_finetune_jsonl(tmp_path: Path, fmt: DatasetFormat):
 
 
 def test_academic_keyboard_and_chat_hub_include_academic():
-    kb = academic_keyboard("en", AcademicMode.IELTS)
-    buttons = [b for row in kb.inline_keyboard for b in row]
-    assert any("✅ " in b.text and "IELTS" in b.text for b in buttons)
+    kb = academic_keyboard("en")
+    actions_in_studio = {
+        MenuCallback.unpack(b.callback_data).action
+        for row in kb.inline_keyboard
+        for b in row
+        if b.callback_data.startswith("m:")
+    }
+    assert actions_in_studio == {MenuAction.CHAT, MenuAction.MAIN}
 
     chat_kb = chat_actions_keyboard("en")
     actions = {
@@ -126,3 +131,22 @@ def test_academic_keyboard_and_chat_hub_include_academic():
         if b.callback_data.startswith("m:")
     }
     assert MenuAction.ACADEMIC in actions
+
+
+def test_combine_with_reply_context():
+    from types import SimpleNamespace
+
+    from app.bot.handlers.common import combine_with_reply_context
+
+    no_reply = SimpleNamespace(reply_to_message=None)
+    assert combine_with_reply_context(no_reply, "Hello") == "Hello"
+
+    with_reply = SimpleNamespace(
+        reply_to_message=SimpleNamespace(
+            text="Q: What is hedging?\nA: Cautious academic phrasing.", caption=None
+        )
+    )
+    combined = combine_with_reply_context(with_reply, "Literal breakdown please")
+    assert "[Replied-to message]" in combined
+    assert "What is hedging?" in combined
+    assert "Literal breakdown please" in combined

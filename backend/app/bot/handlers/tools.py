@@ -11,7 +11,12 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.callbacks import CodingCallback, CodingMode, MenuAction, MenuCallback, TranslateCallback
-from app.bot.handlers.common import send_formatted_reply, send_typing_loop, show_screen
+from app.bot.handlers.common import (
+    combine_with_reply_context,
+    send_formatted_reply,
+    send_typing_loop,
+    show_screen,
+)
 from app.bot.i18n import t
 from app.bot.keyboards.menus import back_to_chat_row
 from app.bot.states import CodingStates, TranslateStates
@@ -94,10 +99,11 @@ async def handle_translate_text(
 ) -> None:
     data = await state.get_data()
     target = str(data.get("translate_target") or "auto")
+    user_text = combine_with_reply_context(message, message.text or "")
     service = TranslationService(db, router=AIRouter(db, registry=ai_registry))
     try:
         async with send_typing_loop(message.bot, message.chat.id):
-            reply = await service.translate(user, message.text or "", target=target)
+            reply = await service.translate(user, user_text, target=target)
     except ToolInputError as exc:
         if exc.max_chars:
             await message.answer(t(lang, "chat.too_long", limit=exc.max_chars))
@@ -158,10 +164,11 @@ async def handle_coding_prompt(
     except ValueError:
         mode = CodingMode.WRITE
 
+    user_text = combine_with_reply_context(message, message.text or "")
     service = CodingService(db, router=AIRouter(db, registry=ai_registry))
     try:
         async with send_typing_loop(message.bot, message.chat.id):
-            reply = await service.assist(user, message.text or "", mode=mode.value)
+            reply = await service.assist(user, user_text, mode=mode.value)
     except ToolInputError as exc:
         if exc.max_chars:
             await message.answer(t(lang, "chat.too_long", limit=exc.max_chars))

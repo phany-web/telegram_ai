@@ -7,7 +7,8 @@
 backend/.venv
 backend/.pytest_cache
 backend/.ruff_cache
-backend/storage
+backend/storage/*
+!backend/storage/knowledge_base
 frontend/node_modules
 frontend/dist
 backups

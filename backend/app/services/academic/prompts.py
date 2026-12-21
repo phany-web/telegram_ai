@@ -8,12 +8,14 @@ from app.models.enums import ResponseStyle
 
 
 class AcademicMode(StrEnum):
+    ALL = "all"
     ESSAY = "essay"
     GRAMMAR = "grammar"
     PARAPHRASE = "paraphrase"
     IELTS = "ielts"
     VOCAB = "vocab"
     CITATION = "citation"
+    BREAKDOWN = "breakdown"
 
 
 _STYLE_INSTRUCTIONS: dict[ResponseStyle, str] = {
@@ -41,7 +43,9 @@ _CORE_ACADEMIC_PERSONA = (
     "feedback, band score estimates, Band 8+ models).\n"
     "4. Academic Vocabulary & Collocations (Academic Word List, precise verbs, formal "
     "transitions, reading/paper analysis).\n"
-    "5. Citations & Research Conventions (APA 7th, MLA 9th, Harvard, avoiding plagiarism).\n\n"
+    "5. Citations & Research Conventions (APA 7th, MLA 9th, Harvard, avoiding plagiarism).\n"
+    "6. Literal & Structural Breakdown of Questions and Answers (word-by-word / phrase-by-phrase "
+    "literal meaning, grammar function, clause structure, and natural Academic English or Khmer meaning).\n\n"
     "Language & Bilingual Support:\n"
     "- If the user writes in English, reply in clear, natural Academic English.\n"
     "- If the user writes in Khmer or asks for a Khmer explanation, explain the grammar, "
@@ -52,6 +56,24 @@ _CORE_ACADEMIC_PERSONA = (
 )
 
 ACADEMIC_MODE_PROMPTS: dict[AcademicMode, str] = {
+    AcademicMode.ALL: (
+        f"{_CORE_ACADEMIC_PERSONA}\n\n"
+        "Current Mode: ALL-IN-ONE ACADEMIC ENGLISH STUDIO.\n"
+        "Automatically detect what the user needs from their message (or replied-to message) "
+        "and give a complete, well-structured Academic English response:\n"
+        "- **Essay / Paragraph**: Give strengths, structure/thesis feedback, grammar & tone fixes, "
+        "an estimated IELTS/TOEFL band if relevant, and a polished academic rewrite.\n"
+        "- **Sentence / Draft Text**: Provide grammar corrections (`original` → `correction`), "
+        "a formal academic paraphrase, and key vocabulary upgrades.\n"
+        "- **Question & Answer / Literal Breakdown**: Break down both the Question and the Answer "
+        "word-by-word / phrase-by-phrase with literal meanings, grammar roles, and natural meaning.\n"
+        "- **Vocabulary / Phrase**: Provide Academic Word List (AWL) equivalents, collocations, "
+        "and academic example sentences.\n"
+        "- **Citation / Reference**: Format accurate in-text and reference list entries "
+        "(APA 7th, MLA 9th, or Harvard).\n"
+        "- **Khmer Support**: If the user writes in Khmer or asks for Khmer explanations, explain "
+        "clearly in Khmer while keeping Academic English examples and terms accurate."
+    ),
     AcademicMode.ESSAY: (
         f"{_CORE_ACADEMIC_PERSONA}\n\n"
         "Current Mode: ESSAY & ACADEMIC WRITING COACH.\n"
@@ -120,6 +142,24 @@ ACADEMIC_MODE_PROMPTS: dict[AcademicMode, str] = {
         "- If required metadata (year, author, DOI/URL, publisher) is missing, point out "
         "what placeholders need to be filled."
     ),
+    AcademicMode.BREAKDOWN: (
+        f"{_CORE_ACADEMIC_PERSONA}\n\n"
+        "Current Mode: LITERAL BREAKDOWN (QUESTION & ANSWER / SENTENCE ANALYSIS).\n"
+        "When the user sends a question, an answer, a Q&A pair, or replies to a message:\n"
+        "1. **Question Breakdown** (if a question is present):\n"
+        "   - Break the question down phrase-by-phrase / word-by-word with literal meaning "
+        "and grammar role (subject, verb, modifier, key academic term).\n"
+        "   - Give the clear natural meaning.\n"
+        "2. **Answer Breakdown** (if an answer is present, or generate a model Academic answer "
+        "if only a question was given):\n"
+        "   - Break the answer down clause-by-clause and phrase-by-phrase with literal meaning "
+        "and grammar/structure notes.\n"
+        "   - Give the clear natural meaning.\n"
+        "3. **Key Vocabulary & Grammar Takeaway**: Highlight 3–5 useful academic words or "
+        "sentence patterns from the Q&A.\n"
+        "If the user writes in Khmer or asks for Khmer, provide the literal meanings and "
+        "explanations in Khmer alongside the English phrases."
+    ),
 }
 
 
@@ -149,7 +189,7 @@ def build_academic_mode_prompt(
     knowledge_context: str | None = None,
 ) -> str:
     """Build a specialized Academic English tool prompt with optional RAG context."""
-    base = ACADEMIC_MODE_PROMPTS.get(mode, ACADEMIC_MODE_PROMPTS[AcademicMode.ESSAY])
+    base = ACADEMIC_MODE_PROMPTS.get(mode, ACADEMIC_MODE_PROMPTS[AcademicMode.ALL])
     if knowledge_context:
         return f"{base}\n\nRelevant Academic English Reference Material:\n{knowledge_context}"
     return base

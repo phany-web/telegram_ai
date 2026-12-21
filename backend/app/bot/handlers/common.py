@@ -17,6 +17,17 @@ from app.bot.formatting import TELEGRAM_MESSAGE_LIMIT, format_and_split_telegram
 logger = logging.getLogger(__name__)
 
 
+def combine_with_reply_context(message: Message, text: str) -> str:
+    """Include the text/caption of a replied-to Telegram message so the AI sees what the user refers to."""
+    replied = message.reply_to_message
+    if replied is None:
+        return text
+    quoted = (replied.text or replied.caption or "").strip()
+    if not quoted:
+        return text
+    return f"[Replied-to message]\n{quoted}\n\n[User message]\n{text}"
+
+
 async def show_screen(
     event: Message | CallbackQuery,
     text: str,

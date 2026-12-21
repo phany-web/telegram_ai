@@ -240,6 +240,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "coding.mode.explain": "📖 Explain",
         "coding.mode.debug": "🐛 Debug",
         "coding.mode.review": "🔍 Review",
+        "academic.all_ready": (
+            "🎓 <b>Academic English Studio (All-in-One)</b>\n\n"
+            "Send any text — or reply to any message — and I will automatically help with:\n"
+            "• 📝 Essay coaching &amp; IELTS/TOEFL Band scoring\n"
+            "• ✅ Grammar, proofreading &amp; formal paraphrasing\n"
+            "• 🔍 Literal breakdown of Questions &amp; Answers\n"
+            "• 📚 Academic vocabulary, collocations &amp; APA/MLA citations\n\n"
+            "<i>Tip: Ask in Khmer anytime for bilingual explanations.</i>"
+        ),
         "academic.ready": (
             "🎓 <b>Academic English Studio</b>\n\n"
             "Mode: <b>{mode}</b>\n"
@@ -252,6 +261,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "academic.mode.ielts": "🎯 IELTS / TOEFL Score",
         "academic.mode.vocab": "📚 Vocab & Collocations",
         "academic.mode.citation": "📖 Citations & Style",
+        "academic.mode.breakdown": "🔍 Literal Breakdown (Q&A)",
         "academic.hint.essay": (
             "Send an essay, paragraph, or topic outline for structure, thesis, and tone feedback."
         ),
@@ -265,6 +275,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "academic.hint.citation": (
             "Send source details or a draft sentence for APA 7th, MLA 9th, or Harvard formatting."
+        ),
+        "academic.hint.breakdown": (
+            "Send a Question & Answer (or reply to any message) for a literal word-by-word breakdown."
         ),
         "voice.no_model": (
             "🎙 <b>Voice Assistant</b>\n\n"
@@ -473,6 +486,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "coding.mode.explain": "📖 ពន្យល់",
         "coding.mode.debug": "🐛 កែកំហុស",
         "coding.mode.review": "🔍 ពិនិត្យកូដ",
+        "academic.all_ready": (
+            "🎓 <b>Academic English Studio (រួមបញ្ចូលទាំងអស់)</b>\n\n"
+            "ផ្ញើអត្ថបទណាមួយ ឬ Reply លើសារណាមួយ ខ្ញុំនឹងជួយដោយស្វ័យប្រវត្តិ៖\n"
+            "• 📝 ជួយសរសេរ Essay និងវាយតម្លៃពិន្ទុ IELTS/TOEFL\n"
+            "• ✅ កែវេយ្យាករណ៍ និង Paraphrase ជាភាសាផ្លូវការ\n"
+            "• 🔍 វិភាគពាក្យផ្ទាល់ (Literal Breakdown) នៃសំណួរ និងចម្លើយ\n"
+            "• 📚 ពាក្យសិក្សា Collocations និងឯកសារយោង (APA/MLA)\n\n"
+            "<i>គន្លឹះ៖ សួរជាភាសាខ្មែរបានគ្រប់ពេល ដើម្បីឱ្យ AI ពន្យល់ជាភាសាខ្មែរ។</i>"
+        ),
         "academic.ready": (
             "🎓 <b>Academic English Studio</b>\n\n"
             "របៀប៖ <b>{mode}</b>\n"
@@ -485,12 +507,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "academic.mode.ielts": "🎯 វាយតម្លៃ IELTS / TOEFL",
         "academic.mode.vocab": "📚 ពាក្យសិក្សា & Collocations",
         "academic.mode.citation": "📖 ឯកសារយោង (APA/MLA)",
+        "academic.mode.breakdown": "🔍 វិភាគពាក្យផ្ទាល់ (Q&A)",
         "academic.hint.essay": "សូមផ្ញើ Essay កថាខណ្ឌ ឬគម្រោងអត្ថបទ ដើម្បីទទួលបានការវាយតម្លៃរចនាសម្ព័ន្ធ និងកែលម្អ។",
         "academic.hint.grammar": "សូមផ្ញើអត្ថបទអង់គ្លេសរបស់អ្នក ដើម្បីកែវេយ្យាករណ៍ និងរចនាប័ទ្មសិក្សា។",
         "academic.hint.paraphrase": "សូមផ្ញើប្រយោគធម្មតា ដើម្បីបម្លែងទៅជា Academic English ផ្លូវការ។",
         "academic.hint.ielts": "សូមផ្ញើ IELTS Task 1/2 ឬ TOEFL Essay ដើម្បីប៉ាន់ស្មាន Band Score និងកែលម្អទៅ Band 8+។",
         "academic.hint.vocab": "សូមផ្ញើពាក្យ ឬប្រធានបទ ដើម្បីទទួលបានពាក្យសិក្សា (AWL) និង Collocations។",
         "academic.hint.citation": "សូមផ្ញើព័ត៌មានឯកសារ ដើម្បីរៀបចំឯកសារយោងតាម APA 7th, MLA 9th ឬ Harvard។",
+        "academic.hint.breakdown": (
+            "សូមផ្ញើសំណួរ និងចម្លើយ (ឬ Reply លើសារណាមួយ) ដើម្បីវិភាគពាក្យផ្ទាល់ និងរចនាសម្ព័ន្ធប្រយោគ។"
+        ),
         "voice.no_model": (
             "🎙 <b>ជំនួយការសំឡេង</b>\n\nបច្ចុប្បន្នមិនមានម៉ូដែលបំប្លែងសំឡេងដែលអាចប្រើបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"
         ),

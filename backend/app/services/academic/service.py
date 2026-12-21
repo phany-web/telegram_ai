@@ -47,7 +47,7 @@ class AcademicService:
         user: User,
         text: str,
         *,
-        mode: AcademicMode = AcademicMode.ESSAY,
+        mode: AcademicMode = AcademicMode.ALL,
     ) -> AcademicReply:
         cleaned = text.strip()
         if not cleaned:

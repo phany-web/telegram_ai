@@ -11,7 +11,12 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.callbacks import ChatAction, ChatCallback, MenuAction, MenuCallback
-from app.bot.handlers.common import send_formatted_reply, send_typing_loop, show_screen
+from app.bot.handlers.common import (
+    combine_with_reply_context,
+    send_formatted_reply,
+    send_typing_loop,
+    show_screen,
+)
 from app.bot.handlers.models import current_model
 from app.bot.i18n import t
 from app.bot.states import ChatStates
@@ -163,10 +168,11 @@ async def handle_chat_message(
     data = await state.get_data()
     conv_id = data.get("conversation_id") if isinstance(data.get("conversation_id"), int) else None
 
+    user_text = combine_with_reply_context(message, message.text or "")
     service = ChatService(db, router=AIRouter(db, registry=ai_registry))
     try:
         async with send_typing_loop(message.bot, message.chat.id):
-            reply = await service.send_message(user, message.text or "", conversation_id=conv_id)
+            reply = await service.send_message(user, user_text, conversation_id=conv_id)
     except ChatInputTooLongError as exc:
         await message.answer(t(lang, "chat.too_long", limit=exc.max_chars))
         return
