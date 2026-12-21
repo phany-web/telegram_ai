@@ -304,11 +304,20 @@ class AIRouter:
         temperature: float | None = None,
     ) -> RoutedTextResult:
         async def _call(provider: AIProvider, model: AIModel) -> TextResult:
+            effective_system_prompt = system_prompt
+            if system_prompt is not None and request_type == RequestType.CHAT:
+                effective_system_prompt = (
+                    f"{system_prompt}\n\n"
+                    f"Runtime Context: You are currently answering using the configured AI model "
+                    f'"{model.display_name}" (API model ID: {model.model_identifier}). '
+                    "If the user asks which AI model they are using, state this model name and ID "
+                    "directly and accurately."
+                )
             text_result = await provider.generate_text(
                 TextRequest(
                     model=model.model_identifier,
                     messages=messages,
-                    system_prompt=system_prompt,
+                    system_prompt=effective_system_prompt,
                     max_output_tokens=max_output_tokens,
                     temperature=temperature,
                 )
