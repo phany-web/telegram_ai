@@ -19,21 +19,25 @@ SUPPORTED_LANGUAGES: dict[str, str] = {
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
         "welcome.new": (
-            "👋 Hello, <b>{name}</b>!\n\n"
-            "I'm your AI assistant inside Telegram. I can chat with you, translate, help with code, "
-            "work with documents and more.\n\n"
+            "🎓 Hello, <b>{name}</b>!\n\n"
+            "I'm your <b>Academic English AI Tutor</b> inside Telegram. I can help you with "
+            "essays, grammar &amp; proofreading, academic paraphrasing, IELTS/TOEFL scoring, "
+            "academic vocabulary, citations, research papers, and Khmer explanations.\n\n"
             "✅ This service is <b>free</b> for everyone.\n\n"
             "Choose what you'd like to do:"
         ),
-        "welcome.back": "👋 Welcome back, <b>{name}</b>!\n\nChoose what you'd like to do:",
-        "menu.title": "🏠 <b>Main menu</b>\n\nChoose what you'd like to do:",
-        "menu.chat": "💬 AI Chat",
+        "welcome.back": (
+            "🎓 Welcome back, <b>{name}</b>!\n\nChoose an Academic English tool or start chatting:"
+        ),
+        "menu.title": "🎓 <b>Academic English Tutor — Main Menu</b>\n\nChoose what you'd like to practice:",
+        "menu.chat": "💬 Academic AI Tutor",
+        "menu.academic": "🎓 Academic Studio",
         "menu.models": "🧠 AI Models",
         "menu.image": "🎨 Image Generation",
-        "menu.document": "📄 Document Assistant",
-        "menu.translate": "🌐 Translation",
+        "menu.document": "📄 Academic Papers (PDF/DOCX)",
+        "menu.translate": "🌐 Academic Translation",
         "menu.coding": "💻 Coding Assistant",
-        "menu.voice": "🎙 Voice Assistant",
+        "menu.voice": "🎙 Speaking Coach (Voice)",
         "menu.history": "🗂 Conversation History",
         "menu.profile": "👤 My Profile",
         "menu.settings": "⚙️ Settings",
@@ -47,16 +51,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "It is still being set up and will be enabled in an upcoming update."
         ),
         "help.text": (
-            "❓ <b>Help</b>\n\n"
+            "❓ <b>Help — Academic English Tutor</b>\n\n"
             "<b>Commands</b>\n"
             "/start – start the bot and show the main menu\n"
-            "/new – start a new AI conversation\n"
+            "/new – start a new Academic English chat\n"
+            "/academic – open Academic Studio (Essay, Grammar, Paraphrase, IELTS, Vocab, Citations)\n"
             "/menu – show the main menu\n"
-            "/language – change the interface language\n"
+            "/language – change the interface language (English / Khmer)\n"
             "/help – show this help\n\n"
-            "<b>About</b>\n"
-            "This assistant is free for every user. To keep it available for everyone, "
-            "fair-use limits may apply when AI services are busy.\n\n"
+            "<b>Tips</b>\n"
+            "• Send any essay, paragraph, or question directly to get Academic English coaching.\n"
+            "• Ask in Khmer anytime if you want grammar rules or feedback explained in Khmer.\n"
+            "• Upload a PDF/DOCX reading or research paper to analyze or summarize it.\n\n"
             "Your conversations are private: other users can never see them."
         ),
         "settings.title": (
@@ -127,6 +133,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "error.generic": "⚠️ Something went wrong. Please try again in a moment.",
         "command.start": "Start the bot",
         "command.new": "Start a new chat",
+        "command.academic": "Open Academic English Studio",
         "command.menu": "Main menu",
         "command.language": "Change language",
         "command.help": "Help",
@@ -233,6 +240,32 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "coding.mode.explain": "📖 Explain",
         "coding.mode.debug": "🐛 Debug",
         "coding.mode.review": "🔍 Review",
+        "academic.ready": (
+            "🎓 <b>Academic English Studio</b>\n\n"
+            "Mode: <b>{mode}</b>\n"
+            "{hint}\n\n"
+            "<i>Tip: You can ask in Khmer for bilingual explanations.</i>"
+        ),
+        "academic.mode.essay": "📝 Essay Coach",
+        "academic.mode.grammar": "✅ Grammar & Proofread",
+        "academic.mode.paraphrase": "🔄 Academic Paraphrase",
+        "academic.mode.ielts": "🎯 IELTS / TOEFL Score",
+        "academic.mode.vocab": "📚 Vocab & Collocations",
+        "academic.mode.citation": "📖 Citations & Style",
+        "academic.hint.essay": (
+            "Send an essay, paragraph, or topic outline for structure, thesis, and tone feedback."
+        ),
+        "academic.hint.grammar": "Send your English text to fix grammar, syntax, and academic register.",
+        "academic.hint.paraphrase": "Send casual or draft sentences to upgrade into formal Academic English.",
+        "academic.hint.ielts": (
+            "Send an IELTS Task 1/2 or TOEFL essay for Band Score evaluation & Band 8+ rewrite."
+        ),
+        "academic.hint.vocab": (
+            "Send a word, casual phrase, or topic to get Academic Word List upgrades & collocations."
+        ),
+        "academic.hint.citation": (
+            "Send source details or a draft sentence for APA 7th, MLA 9th, or Harvard formatting."
+        ),
         "voice.no_model": (
             "🎙 <b>Voice Assistant</b>\n\n"
             "No voice transcription model is enabled right now. Please try again later."
@@ -249,21 +282,25 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "km": {
         "welcome.new": (
-            "👋 សួស្តី <b>{name}</b>!\n\n"
-            "ខ្ញុំជាជំនួយការ AI របស់អ្នកនៅក្នុង Telegram។ ខ្ញុំអាចជជែកជាមួយអ្នក បកប្រែ "
-            "ជួយសរសេរកូដ ធ្វើការជាមួយឯកសារ និងច្រើនទៀត។\n\n"
+            "🎓 សួស្តី <b>{name}</b>!\n\n"
+            "ខ្ញុំជា <b>គ្រូបង្រៀន AI ភាសាអង់គ្លេសសិក្សា (Academic English)</b> របស់អ្នកនៅក្នុង Telegram។ "
+            "ខ្ញុំអាចជួយអ្នកសរសេរអត្ថបទ Essay កែវេយ្យាករណ៍ Paraphrase ជាភាសាផ្លូវការ វាយតម្លៃពិន្ទុ IELTS/TOEFL "
+            "ពាក្យសិក្សា ការដកស្រង់ឯកសារ (APA/MLA) និងពន្យល់ជាភាសាខ្មែរ។\n\n"
             "✅ សេវាកម្មនេះ <b>ឥតគិតថ្លៃ</b> សម្រាប់អ្នកប្រើប្រាស់ទាំងអស់។\n\n"
-            "សូមជ្រើសរើសអ្វីដែលអ្នកចង់ធ្វើ៖"
+            "សូមជ្រើសរើសអ្វីដែលអ្នកចង់រៀន៖"
         ),
-        "welcome.back": "👋 សូមស្វាគមន៍ការត្រឡប់មកវិញ <b>{name}</b>!\n\nសូមជ្រើសរើសអ្វីដែលអ្នកចង់ធ្វើ៖",
-        "menu.title": "🏠 <b>ម៉ឺនុយមេ</b>\n\nសូមជ្រើសរើសអ្វីដែលអ្នកចង់ធ្វើ៖",
-        "menu.chat": "💬 ជជែកជាមួយ AI",
+        "welcome.back": (
+            "🎓 សូមស្វាគមន៍ការត្រឡប់មកវិញ <b>{name}</b>!\n\nសូមជ្រើសរើសឧបករណ៍ Academic English ឬចាប់ផ្តើមជជែក៖"
+        ),
+        "menu.title": "🎓 <b>គ្រូបង្រៀន Academic English — ម៉ឺនុយមេ</b>\n\nសូមជ្រើសរើសអ្វីដែលអ្នកចង់ហ្វឹកហាត់៖",
+        "menu.chat": "💬 ជជែកជាមួយគ្រូ AI",
+        "menu.academic": "🎓 Academic Studio",
         "menu.models": "🧠 ម៉ូដែល AI",
         "menu.image": "🎨 បង្កើតរូបភាព",
-        "menu.document": "📄 ជំនួយការឯកសារ",
-        "menu.translate": "🌐 ការបកប្រែ",
+        "menu.document": "📄 វិភាគឯកសារសិក្សា (PDF/DOCX)",
+        "menu.translate": "🌐 បកប្រែភាសាសិក្សា",
         "menu.coding": "💻 ជំនួយការសរសេរកូដ",
-        "menu.voice": "🎙 ជំនួយការសំឡេង",
+        "menu.voice": "🎙 ហ្វឹកហាត់និយាយ (សំឡេង)",
         "menu.history": "🗂 ប្រវត្តិការសន្ទនា",
         "menu.profile": "👤 ប្រវត្តិរូបរបស់ខ្ញុំ",
         "menu.settings": "⚙️ ការកំណត់",
@@ -277,16 +314,18 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "យើងកំពុងរៀបចំ ហើយវានឹងត្រូវបើកឱ្យប្រើក្នុងការអាប់ដេតឆាប់ៗនេះ។"
         ),
         "help.text": (
-            "❓ <b>ជំនួយ</b>\n\n"
+            "❓ <b>ជំនួយ — គ្រូបង្រៀន Academic English</b>\n\n"
             "<b>ពាក្យបញ្ជា</b>\n"
             "/start – ចាប់ផ្តើម bot និងបង្ហាញម៉ឺនុយមេ\n"
-            "/new – ចាប់ផ្តើមការសន្ទនា AI ថ្មី\n"
+            "/new – ចាប់ផ្តើមការសន្ទនា Academic English ថ្មី\n"
+            "/academic – បើក Academic Studio (Essay, វេយ្យាករណ៍, Paraphrase, IELTS, ពាក្យសិក្សា, ឯកសារយោង)\n"
             "/menu – បង្ហាញម៉ឺនុយមេ\n"
-            "/language – ប្តូរភាសា\n"
+            "/language – ប្តូរភាសា (អង់គ្លេស / ខ្មែរ)\n"
             "/help – បង្ហាញជំនួយនេះ\n\n"
-            "<b>អំពី</b>\n"
-            "ជំនួយការនេះឥតគិតថ្លៃសម្រាប់អ្នកប្រើប្រាស់គ្រប់រូប។ ដើម្បីឱ្យអ្នកទាំងអស់គ្នាអាចប្រើបាន "
-            "អាចមានការកំណត់ការប្រើប្រាស់ដោយយុត្តិធម៌ នៅពេលសេវា AI មានការប្រើប្រាស់ច្រើន។\n\n"
+            "<b>គន្លឹះប្រើប្រាស់</b>\n"
+            "• ផ្ញើ Essay កថាខណ្ឌ ឬសំណួរណាមួយ ដើម្បីទទួលបានការកែលម្អជា Academic English។\n"
+            "• អ្នកអាចសួរជាភាសាខ្មែរបានគ្រប់ពេល ដើម្បីឱ្យ AI ពន្យល់វេយ្យាករណ៍ជាភាសាខ្មែរ។\n"
+            "• ផ្ញើឯកសារ PDF/DOCX ដើម្បីវិភាគ ឬសង្ខេបអត្ថបទស្រាវជ្រាវ។\n\n"
             "ការសន្ទនារបស់អ្នកជាឯកជន៖ អ្នកប្រើប្រាស់ផ្សេងទៀតមិនអាចមើលឃើញបានទេ។"
         ),
         "settings.title": (
@@ -346,6 +385,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "error.generic": "⚠️ មានបញ្ហាបានកើតឡើង។ សូមព្យាយាមម្តងទៀតក្នុងពេលបន្តិចទៀត។",
         "command.start": "ចាប់ផ្តើម bot",
         "command.new": "ចាប់ផ្តើមការជជែកថ្មី",
+        "command.academic": "បើក Academic English Studio",
         "command.menu": "ម៉ឺនុយមេ",
         "command.language": "ប្តូរភាសា",
         "command.help": "ជំនួយ",
@@ -370,9 +410,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "សូមផ្ញើសារ សំឡេង ឬឯកសារដើម្បីបន្ត — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
         ),
         "chat.new_started": (
-            "🆕 <b>ការសន្ទនាថ្មី</b>\n\n"
-            "ម៉ូដែល៖ <b>{model}</b>\n\n"
-            "សូមផ្ញើសារ សំឡេង ឬឯកសារណាមួយ — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
+            "🆕 <b>ការសន្ទនាថ្មី</b>\n\nម៉ូដែល៖ <b>{model}</b>\n\nសូមផ្ញើសារ សំឡេង ឬឯកសារណាមួយ — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
         ),
         "chat.continued": ("💬 កំពុងបន្ត <b>{title}</b>\nម៉ូដែល៖ <b>{model}</b>\n\nសូមផ្ញើសារបន្ទាប់របស់អ្នក។"),
         "chat.fallback_note": "<i>⚡ ឆ្លើយដោយ {model} (ម៉ូដែលលំនាំដើមរវល់)។</i>",
@@ -435,6 +473,24 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "coding.mode.explain": "📖 ពន្យល់",
         "coding.mode.debug": "🐛 កែកំហុស",
         "coding.mode.review": "🔍 ពិនិត្យកូដ",
+        "academic.ready": (
+            "🎓 <b>Academic English Studio</b>\n\n"
+            "របៀប៖ <b>{mode}</b>\n"
+            "{hint}\n\n"
+            "<i>គន្លឹះ៖ អ្នកអាចសួរជាភាសាខ្មែរដើម្បីឱ្យ AI ពន្យល់ជាភាសាខ្មែរ។</i>"
+        ),
+        "academic.mode.essay": "📝 ជួយសរសេរ Essay",
+        "academic.mode.grammar": "✅ កែវេយ្យាករណ៍",
+        "academic.mode.paraphrase": "🔄 Paraphrase ផ្លូវការ",
+        "academic.mode.ielts": "🎯 វាយតម្លៃ IELTS / TOEFL",
+        "academic.mode.vocab": "📚 ពាក្យសិក្សា & Collocations",
+        "academic.mode.citation": "📖 ឯកសារយោង (APA/MLA)",
+        "academic.hint.essay": "សូមផ្ញើ Essay កថាខណ្ឌ ឬគម្រោងអត្ថបទ ដើម្បីទទួលបានការវាយតម្លៃរចនាសម្ព័ន្ធ និងកែលម្អ។",
+        "academic.hint.grammar": "សូមផ្ញើអត្ថបទអង់គ្លេសរបស់អ្នក ដើម្បីកែវេយ្យាករណ៍ និងរចនាប័ទ្មសិក្សា។",
+        "academic.hint.paraphrase": "សូមផ្ញើប្រយោគធម្មតា ដើម្បីបម្លែងទៅជា Academic English ផ្លូវការ។",
+        "academic.hint.ielts": "សូមផ្ញើ IELTS Task 1/2 ឬ TOEFL Essay ដើម្បីប៉ាន់ស្មាន Band Score និងកែលម្អទៅ Band 8+។",
+        "academic.hint.vocab": "សូមផ្ញើពាក្យ ឬប្រធានបទ ដើម្បីទទួលបានពាក្យសិក្សា (AWL) និង Collocations។",
+        "academic.hint.citation": "សូមផ្ញើព័ត៌មានឯកសារ ដើម្បីរៀបចំឯកសារយោងតាម APA 7th, MLA 9th ឬ Harvard។",
         "voice.no_model": (
             "🎙 <b>ជំនួយការសំឡេង</b>\n\nបច្ចុប្បន្នមិនមានម៉ូដែលបំប្លែងសំឡេងដែលអាចប្រើបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"
         ),

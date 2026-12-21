@@ -23,7 +23,7 @@ from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
-COMMANDS = ["start", "new", "menu", "language", "help"]
+COMMANDS = ["start", "new", "academic", "menu", "language", "help"]
 
 
 def create_bot(token: str | None = None, session: BaseSession | None = None) -> Bot:

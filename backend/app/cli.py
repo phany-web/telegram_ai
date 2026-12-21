@@ -86,12 +86,15 @@ def main(argv: list[str] | None = None) -> int:
     ca.add_argument("--email", default=None)
     ca.add_argument("--password", default=None)
     ca.add_argument("--name", default="Super Admin")
-    from app import cli_ai
+    from app import cli_academic, cli_ai
 
     cli_ai.add_parsers(sub)
+    cli_academic.add_parsers(sub)
     args = parser.parse_args(argv)
     if args.command in {"providers", "models", "ai"}:
         return asyncio.run(cli_ai.run(args))
+    if args.command == "academic":
+        return asyncio.run(cli_academic.run(args))
 
     if args.command == "generate-key":
         print(generate_encryption_key())

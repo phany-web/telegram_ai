@@ -1,6 +1,7 @@
 from aiogram import Router
 
 from app.bot.handlers import (
+    academic,
     chat,
     documents,
     fallback,
@@ -30,6 +31,7 @@ def get_routers() -> list[Router]:
         history.router,
         images.router,
         documents.router,
+        academic.router,
         tools.router,
         voice.router,
         features.router,

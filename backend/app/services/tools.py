@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.models import AIModel, User
 from app.models.enums import MessageRole, RequestType
+from app.services.academic.prompts import build_academic_translation_prompt
 from app.services.ai.router import AIRouter
 from app.services.ai.types import ChatMessage
 
@@ -77,18 +78,8 @@ class TranslationService:
         if target not in TRANSLATION_TARGETS:
             target = "auto"
 
-        if target == "auto":
-            system_prompt = (
-                "You are a professional translator. If the input text is in Khmer, translate it into "
-                "natural English. Otherwise, translate it into natural Khmer. Return only the translation, "
-                "preserving formatting and tone."
-            )
-        else:
-            target_name = TRANSLATION_TARGETS[target]
-            system_prompt = (
-                f"You are a professional translator. Translate the user's text into natural {target_name}. "
-                "Return only the translation, preserving formatting and tone."
-            )
+        target_name = TRANSLATION_TARGETS[target]
+        system_prompt = build_academic_translation_prompt(target, target_name)
 
         result = await self.router.generate_text(
             [ChatMessage(role=MessageRole.USER, content=cleaned)],

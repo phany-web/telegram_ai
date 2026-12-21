@@ -6,10 +6,13 @@ from enum import StrEnum
 
 from aiogram.filters.callback_data import CallbackData
 
+from app.services.academic.prompts import AcademicMode
+
 
 class MenuAction(StrEnum):
     MAIN = "main"
     CHAT = "chat"
+    ACADEMIC = "academic"
     MODELS = "models"
     IMAGE = "image"
     DOCUMENT = "document"
@@ -83,6 +86,10 @@ class CodingMode(StrEnum):
 
 class CodingCallback(CallbackData, prefix="code"):
     mode: CodingMode
+
+
+class AcademicCallback(CallbackData, prefix="acad"):
+    mode: AcademicMode
 
 
 class VoiceCallback(CallbackData, prefix="voice"):

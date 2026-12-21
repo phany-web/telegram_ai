@@ -16,7 +16,8 @@ htmlcov/
 *.egg-info/
 
 # Runtime data
-backend/storage/
+backend/storage/*
+!backend/storage/knowledge_base/
 *.log
 backups/
 

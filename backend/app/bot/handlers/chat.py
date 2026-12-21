@@ -50,6 +50,12 @@ def chat_actions_keyboard(
             [
                 [
                     InlineKeyboardButton(
+                        text=t(lang, "menu.academic"),
+                        callback_data=MenuCallback(action=MenuAction.ACADEMIC).pack(),
+                    ),
+                ],
+                [
+                    InlineKeyboardButton(
                         text=t(lang, "menu.image"),
                         callback_data=MenuCallback(action=MenuAction.IMAGE).pack(),
                     ),

@@ -12,17 +12,13 @@ from app.core.config import get_settings
 from app.models import AIModel, User, UserSettings
 from app.models.enums import ConversationType, MessageRole, RequestType, ResponseStyle
 from app.repositories.conversations import ConversationRepository
+from app.services.academic.knowledge_base import AcademicKnowledgeBase, get_knowledge_base
+from app.services.academic.prompts import build_academic_chat_prompt
 from app.services.ai.router import AIRouter
 from app.services.ai.types import ChatMessage
 
 DEFAULT_CONVERSATION_TITLE = "New conversation"
 MAX_CONTEXT_MESSAGES = 50
-
-_STYLE_INSTRUCTIONS: dict[ResponseStyle, str] = {
-    ResponseStyle.BALANCED: "Provide clear, helpful, well-balanced answers.",
-    ResponseStyle.CONCISE: "Keep your answers brief, direct, and to the point.",
-    ResponseStyle.DETAILED: "Provide thorough, well-structured explanations with helpful examples.",
-}
 
 
 class ChatInputError(ValueError):
@@ -49,12 +45,8 @@ class ChatReply:
     saved: bool
 
 
-def build_system_prompt(style: ResponseStyle) -> str:
-    return (
-        "You are a helpful AI assistant inside Telegram. "
-        "Always reply in the same language the user writes in. "
-        f"{_STYLE_INSTRUCTIONS.get(style, _STYLE_INSTRUCTIONS[ResponseStyle.BALANCED])}"
-    )
+def build_system_prompt(style: ResponseStyle, *, knowledge_context: str | None = None) -> str:
+    return build_academic_chat_prompt(style, knowledge_context=knowledge_context)
 
 
 def make_conversation_title(text: str, max_len: int = 80) -> str:
@@ -68,10 +60,16 @@ def make_conversation_title(text: str, max_len: int = 80) -> str:
 
 
 class ChatService:
-    def __init__(self, db: AsyncSession, router: AIRouter | None = None) -> None:
+    def __init__(
+        self,
+        db: AsyncSession,
+        router: AIRouter | None = None,
+        knowledge_base: AcademicKnowledgeBase | None = None,
+    ) -> None:
         self.db = db
         self.router = router or AIRouter(db)
         self.conversations = ConversationRepository(db)
+        self.kb = knowledge_base or get_knowledge_base()
 
     async def send_message(
         self,
@@ -106,13 +104,14 @@ class ChatService:
         messages.append(ChatMessage(role="user", content=cleaned))
 
         requested_model_id = model_id if model_id is not None else (conv.model_id if conv else None)
+        kb_context = self.kb.format_context(cleaned, top_k=3)
 
         result = await self.router.generate_text(
             messages,
             request_type=RequestType.CHAT,
             user_id=user.id,
             model_id=requested_model_id,
-            system_prompt=build_system_prompt(style),
+            system_prompt=build_system_prompt(style, knowledge_context=kb_context),
         )
 
         if save_history:

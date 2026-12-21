@@ -26,5 +26,9 @@ class CodingStates(StatesGroup):
     waiting_prompt = State()
 
 
+class AcademicStates(StatesGroup):
+    waiting_text = State()
+
+
 class VoiceStates(StatesGroup):
     waiting_audio = State()

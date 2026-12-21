@@ -12,6 +12,10 @@ from app.core.config import get_settings
 from app.models import AIModel, Document, User
 from app.models.enums import JobStatus, MessageRole, RequestType
 from app.repositories.media import DocumentRepository
+from app.services.academic.prompts import (
+    build_academic_document_ask_prompt,
+    build_academic_document_summary_prompt,
+)
 from app.services.ai.router import AIRouter
 from app.services.ai.types import ChatMessage
 from app.services.documents.extractor import (
@@ -115,11 +119,7 @@ class DocumentService:
         indices = retrieve_relevant_chunks(cleaned, chunk_texts, top_k=5)
         excerpts = "\n\n---\n\n".join(f"[Excerpt {i + 1}]\n{chunk_texts[i]}" for i in indices)
 
-        system_prompt = (
-            "You are a document assistant inside Telegram. Answer the user's question using ONLY "
-            "the provided document excerpts. If the answer is not in the excerpts, say so clearly. "
-            "Reply in the same language as the user's question."
-        )
+        system_prompt = build_academic_document_ask_prompt()
         user_content = f"Document: {doc.file_name}\n\n{excerpts}\n\nQuestion: {cleaned}"
         result = await self.router.generate_text(
             [ChatMessage(role=MessageRole.USER, content=user_content)],
@@ -142,11 +142,7 @@ class DocumentService:
             total += len(piece)
         excerpts = "\n\n---\n\n".join(collected)
 
-        lang_hint = "Khmer" if language == "km" else "English"
-        system_prompt = (
-            f"You are a document assistant inside Telegram. Provide a clear, structured summary "
-            f"of the document in {lang_hint} with key points and takeaways."
-        )
+        system_prompt = build_academic_document_summary_prompt(language)
         result = await self.router.generate_text(
             [ChatMessage(role=MessageRole.USER, content=f"Document: {doc.file_name}\n\n{excerpts}")],
             request_type=RequestType.DOCUMENT,

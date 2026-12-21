@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.models import AIModel, User
 from app.models.enums import MessageRole, ModelType, RequestType
 from app.repositories.ai import AIRepository
+from app.services.academic.prompts import build_academic_voice_prompt
 from app.services.ai.router import AIRouter, AIUnavailableError
 from app.services.ai.types import ChatMessage
 
@@ -69,10 +70,7 @@ class VoiceService:
             user_id=user.id,
         )
 
-        system_prompt = (
-            "You are a helpful voice assistant inside Telegram. Reply naturally and concisely "
-            "in the same language the user spoke."
-        )
+        system_prompt = build_academic_voice_prompt()
         answer = await self.router.generate_text(
             [ChatMessage(role=MessageRole.USER, content=transcription.text)],
             request_type=RequestType.CHAT,
