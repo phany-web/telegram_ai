@@ -26,7 +26,9 @@ from app.services.chat import ChatInputError, ChatInputTooLongError, ChatService
 router = Router(name="chat")
 
 
-def chat_actions_keyboard(lang: str, *, include_main_menu: bool = True) -> InlineKeyboardMarkup:
+def chat_actions_keyboard(
+    lang: str, *, include_main_menu: bool = True, include_tools: bool = True
+) -> InlineKeyboardMarkup:
     rows = [
         [
             InlineKeyboardButton(
@@ -43,6 +45,37 @@ def chat_actions_keyboard(lang: str, *, include_main_menu: bool = True) -> Inlin
             ),
         ]
     ]
+    if include_tools:
+        rows.extend(
+            [
+                [
+                    InlineKeyboardButton(
+                        text=t(lang, "menu.image"),
+                        callback_data=MenuCallback(action=MenuAction.IMAGE).pack(),
+                    ),
+                    InlineKeyboardButton(
+                        text=t(lang, "menu.document"),
+                        callback_data=MenuCallback(action=MenuAction.DOCUMENT).pack(),
+                    ),
+                ],
+                [
+                    InlineKeyboardButton(
+                        text=t(lang, "menu.translate"),
+                        callback_data=MenuCallback(action=MenuAction.TRANSLATE).pack(),
+                    ),
+                    InlineKeyboardButton(
+                        text=t(lang, "menu.coding"),
+                        callback_data=MenuCallback(action=MenuAction.CODING).pack(),
+                    ),
+                ],
+                [
+                    InlineKeyboardButton(
+                        text=t(lang, "menu.voice"),
+                        callback_data=MenuCallback(action=MenuAction.VOICE).pack(),
+                    ),
+                ],
+            ]
+        )
     if include_main_menu:
         rows.append(
             [
@@ -150,6 +183,6 @@ async def handle_chat_message(
     await send_formatted_reply(
         message,
         reply.text,
-        reply_markup=chat_actions_keyboard(lang, include_main_menu=False),
+        reply_markup=chat_actions_keyboard(lang, include_main_menu=False, include_tools=False),
         footer_html=footer,
     )

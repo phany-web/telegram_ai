@@ -117,7 +117,7 @@ async def test_start_registers_new_user_with_detected_language(feed, session, db
     [sent] = session.of_type(SendMessage)
     assert sent.text == t("km", "welcome.new", name="Sokha")
     buttons = [b for row in sent.reply_markup.inline_keyboard for b in row]
-    assert len(buttons) == 11
+    assert len(buttons) == 5
 
 
 async def test_second_start_welcomes_back_and_refreshes_profile(feed, session, db):

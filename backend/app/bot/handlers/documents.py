@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.bot.callbacks import DocumentAction, DocumentCallback, MenuAction, MenuCallback
 from app.bot.handlers.common import send_formatted_reply, send_typing_loop, show_screen
 from app.bot.i18n import t
+from app.bot.keyboards.menus import back_to_chat_row
 from app.bot.states import DocumentStates
 from app.core.config import get_settings
 from app.models import Document, User
@@ -36,14 +37,7 @@ def _documents_menu_keyboard(lang: str, docs: list[Document]) -> InlineKeyboardM
                 )
             ]
         )
-    rows.append(
-        [
-            InlineKeyboardButton(
-                text=t(lang, "button.main_menu"),
-                callback_data=MenuCallback(action=MenuAction.MAIN).pack(),
-            )
-        ]
-    )
+    rows.append(back_to_chat_row(lang))
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -69,11 +63,8 @@ def _document_actions_keyboard(lang: str, document_id: int) -> InlineKeyboardMar
                     text=t(lang, "button.my_documents"),
                     callback_data=DocumentCallback(action=DocumentAction.LIST).pack(),
                 ),
-                InlineKeyboardButton(
-                    text=t(lang, "button.main_menu"),
-                    callback_data=MenuCallback(action=MenuAction.MAIN).pack(),
-                ),
             ],
+            back_to_chat_row(lang),
         ]
     )
 

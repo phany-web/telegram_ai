@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.bot.callbacks import MenuAction, MenuCallback, ModelCallback
 from app.bot.handlers.common import show_screen
 from app.bot.i18n import t
+from app.bot.keyboards.menus import back_to_chat_row
 from app.models import AIModel, User
 from app.models.enums import ModelCategory, ModelType
 from app.repositories.ai import AIRepository, is_usable
@@ -54,13 +55,7 @@ def models_keyboard(lang: str, models: list[AIModel], selected_id: int | None) -
             f"{mark}{CATEGORY_ICONS[m.category]} {m.display_name} · {t(lang, f'category.{m.category.value}')}"
         )
         rows.append([InlineKeyboardButton(text=label, callback_data=ModelCallback(model_id=m.id).pack())])
-    rows.append(
-        [
-            InlineKeyboardButton(
-                text=t(lang, "button.main_menu"), callback_data=MenuCallback(action=MenuAction.MAIN).pack()
-            )
-        ]
-    )
+    rows.append(back_to_chat_row(lang))
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 

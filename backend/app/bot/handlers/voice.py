@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.bot.callbacks import MenuAction, MenuCallback, VoiceCallback
 from app.bot.handlers.common import send_formatted_reply, send_typing_loop, show_screen
 from app.bot.i18n import t
-from app.bot.keyboards.menus import back_to_menu_keyboard
+from app.bot.keyboards.menus import back_to_chat_keyboard, back_to_chat_row
 from app.bot.states import VoiceStates
 from app.models import User
 from app.services.ai.registry import ProviderRegistry
@@ -42,14 +42,7 @@ def _voice_keyboard(lang: str, *, has_tts: bool, tts_enabled: bool) -> InlineKey
                 )
             ]
         )
-    rows.append(
-        [
-            InlineKeyboardButton(
-                text=t(lang, "button.main_menu"),
-                callback_data=MenuCallback(action=MenuAction.MAIN).pack(),
-            )
-        ]
-    )
+    rows.append(back_to_chat_row(lang))
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -57,7 +50,7 @@ def _voice_keyboard(lang: str, *, has_tts: bool, tts_enabled: bool) -> InlineKey
 async def open_voice(callback: CallbackQuery, lang: str, db: AsyncSession, state: FSMContext) -> None:
     service = VoiceService(db)
     if not await service.has_transcription_model():
-        await show_screen(callback, t(lang, "voice.no_model"), back_to_menu_keyboard(lang))
+        await show_screen(callback, t(lang, "voice.no_model"), back_to_chat_keyboard(lang))
         return
     has_tts = await service.has_tts_model()
     data = await state.get_data()
@@ -102,7 +95,7 @@ async def handle_voice_message(
 
     service = VoiceService(db, router=AIRouter(db, registry=ai_registry))
     if not await service.has_transcription_model():
-        await message.answer(t(lang, "voice.no_model"), reply_markup=back_to_menu_keyboard(lang))
+        await message.answer(t(lang, "voice.no_model"), reply_markup=back_to_chat_keyboard(lang))
         return
 
     data = await state.get_data()

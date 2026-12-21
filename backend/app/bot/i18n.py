@@ -39,6 +39,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "menu.settings": "⚙️ Settings",
         "menu.help": "❓ Help",
         "button.back": "⬅️ Back",
+        "button.back_to_chat": "⬅️ Back to Chat",
         "button.main_menu": "🏠 Main menu",
         "button.language": "🌍 Language",
         "feature.unavailable": (
@@ -138,17 +139,21 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "button.cancel": "❌ Cancel",
         "button.prev_page": "⬅️ Prev",
         "button.next_page": "Next ➡️",
-        "chat.ready": ("💬 <b>AI Chat</b>\n\nModel: <b>{model}</b>\n\nSend any message to start chatting."),
+        "chat.ready": (
+            "💬 <b>AI Chat</b>\n\n"
+            "Model: <b>{model}</b>\n\n"
+            "Send any message, voice note, or document — or choose a tool below."
+        ),
         "chat.ready_active": (
             "💬 <b>AI Chat</b>\n\n"
             "Conversation: <b>{title}</b>\n"
             "Model: <b>{model}</b>\n\n"
-            "Send a message to continue, or start a new chat."
+            "Send a message, voice note, or document to continue, or choose a tool below."
         ),
         "chat.new_started": (
             "🆕 <b>New conversation</b>\n\n"
             "Model: <b>{model}</b>\n\n"
-            "Send your first message whenever you're ready."
+            "Send any message, voice note, or document — or choose a tool below."
         ),
         "chat.continued": ("💬 Continuing <b>{title}</b>\nModel: <b>{model}</b>\n\nSend your next message."),
         "chat.fallback_note": "<i>⚡ Answered by {model} (default model was busy).</i>",
@@ -264,6 +269,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "menu.settings": "⚙️ ការកំណត់",
         "menu.help": "❓ ជំនួយ",
         "button.back": "⬅️ ត្រឡប់ក្រោយ",
+        "button.back_to_chat": "⬅️ ត្រឡប់ទៅជជែក",
         "button.main_menu": "🏠 ម៉ឺនុយមេ",
         "button.language": "🌍 ភាសា",
         "feature.unavailable": (
@@ -352,14 +358,22 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "button.cancel": "❌ បោះបង់",
         "button.prev_page": "⬅️ មុន",
         "button.next_page": "បន្ទាប់ ➡️",
-        "chat.ready": ("💬 <b>ជជែកជាមួយ AI</b>\n\nម៉ូដែល៖ <b>{model}</b>\n\nសូមផ្ញើសារណាមួយដើម្បីចាប់ផ្តើមជជែក។"),
+        "chat.ready": (
+            "💬 <b>ជជែកជាមួយ AI</b>\n\n"
+            "ម៉ូដែល៖ <b>{model}</b>\n\n"
+            "សូមផ្ញើសារ សំឡេង ឬឯកសារណាមួយ — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
+        ),
         "chat.ready_active": (
             "💬 <b>ជជែកជាមួយ AI</b>\n\n"
             "ការសន្ទនា៖ <b>{title}</b>\n"
             "ម៉ូដែល៖ <b>{model}</b>\n\n"
-            "សូមផ្ញើសារដើម្បីបន្ត ឬចាប់ផ្តើមការជជែកថ្មី។"
+            "សូមផ្ញើសារ សំឡេង ឬឯកសារដើម្បីបន្ត — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
         ),
-        "chat.new_started": ("🆕 <b>ការសន្ទនាថ្មី</b>\n\nម៉ូដែល៖ <b>{model}</b>\n\nសូមផ្ញើសារដំបូងរបស់អ្នក។"),
+        "chat.new_started": (
+            "🆕 <b>ការសន្ទនាថ្មី</b>\n\n"
+            "ម៉ូដែល៖ <b>{model}</b>\n\n"
+            "សូមផ្ញើសារ សំឡេង ឬឯកសារណាមួយ — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
+        ),
         "chat.continued": ("💬 កំពុងបន្ត <b>{title}</b>\nម៉ូដែល៖ <b>{model}</b>\n\nសូមផ្ញើសារបន្ទាប់របស់អ្នក។"),
         "chat.fallback_note": "<i>⚡ ឆ្លើយដោយ {model} (ម៉ូដែលលំនាំដើមរវល់)។</i>",
         "chat.unavailable": ("⏳ សេវា AI មិនអាចប្រើបានជាបណ្តោះអាសន្ន។ សូមព្យាយាមម្តងទៀតក្នុងពេលបន្តិចទៀត។"),

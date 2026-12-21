@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.bot.callbacks import MenuAction, MenuCallback
 from app.bot.handlers.common import send_typing_loop, show_screen
 from app.bot.i18n import t
-from app.bot.keyboards.menus import back_to_menu_keyboard
+from app.bot.keyboards.menus import back_to_chat_keyboard
 from app.bot.states import ImageStates
 from app.models import User
 from app.services.ai.registry import ProviderRegistry
@@ -27,10 +27,10 @@ router = Router(name="images")
 async def open_image_gen(callback: CallbackQuery, lang: str, db: AsyncSession, state: FSMContext) -> None:
     service = ImageService(db)
     if not await service.has_available_model():
-        await show_screen(callback, t(lang, "image.no_model"), back_to_menu_keyboard(lang))
+        await show_screen(callback, t(lang, "image.no_model"), back_to_chat_keyboard(lang))
         return
     await state.set_state(ImageStates.waiting_prompt)
-    await show_screen(callback, t(lang, "image.prompt_ask"), back_to_menu_keyboard(lang))
+    await show_screen(callback, t(lang, "image.prompt_ask"), back_to_chat_keyboard(lang))
 
 
 @router.message(ImageStates.waiting_prompt, F.text & ~F.text.startswith("/"))
@@ -53,10 +53,10 @@ async def handle_image_prompt(
         await message.answer(t(lang, "image.prompt_ask"))
         return
     except AIContentBlockedError:
-        await message.answer(t(lang, "image.blocked"), reply_markup=back_to_menu_keyboard(lang))
+        await message.answer(t(lang, "image.blocked"), reply_markup=back_to_chat_keyboard(lang))
         return
     except AIUnavailableError:
-        await message.answer(t(lang, "image.unavailable"), reply_markup=back_to_menu_keyboard(lang))
+        await message.answer(t(lang, "image.unavailable"), reply_markup=back_to_chat_keyboard(lang))
         return
 
     ext = "jpg" if "jpeg" in generated.mime_type else "png"
@@ -65,7 +65,7 @@ async def handle_image_prompt(
     sent = await message.answer_photo(
         photo=photo,
         caption=caption,
-        reply_markup=back_to_menu_keyboard(lang),
+        reply_markup=back_to_chat_keyboard(lang),
     )
     if sent and sent.photo:
         await service.record_telegram_file_id(user.id, generated.record_id, sent.photo[-1].file_id)

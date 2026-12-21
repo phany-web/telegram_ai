@@ -6,13 +6,14 @@ from html import escape
 
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.callbacks import CodingCallback, CodingMode, MenuAction, MenuCallback, TranslateCallback
 from app.bot.handlers.common import send_formatted_reply, send_typing_loop, show_screen
 from app.bot.i18n import t
+from app.bot.keyboards.menus import back_to_chat_row
 from app.bot.states import CodingStates, TranslateStates
 from app.models import User
 from app.services.ai.registry import ProviderRegistry
@@ -39,11 +40,7 @@ def _translate_keyboard(lang: str, selected: str | None = None) -> InlineKeyboar
         prefix = "✅ " if code == selected else ""
         builder.button(text=f"{prefix}{label}", callback_data=TranslateCallback(target=code))
     builder.adjust(2)
-    builder.row(
-        InlineKeyboardButton(
-            text=t(lang, "button.main_menu"), callback_data=MenuCallback(action=MenuAction.MAIN).pack()
-        )
-    )
+    builder.row(*back_to_chat_row(lang))
     return builder.as_markup()
 
 
@@ -56,11 +53,7 @@ def _coding_keyboard(lang: str, selected: CodingMode = CodingMode.WRITE) -> Inli
             callback_data=CodingCallback(mode=mode),
         )
     builder.adjust(2)
-    builder.row(
-        InlineKeyboardButton(
-            text=t(lang, "button.main_menu"), callback_data=MenuCallback(action=MenuAction.MAIN).pack()
-        )
-    )
+    builder.row(*back_to_chat_row(lang))
     return builder.as_markup()
 
 

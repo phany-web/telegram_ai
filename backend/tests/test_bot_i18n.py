@@ -3,6 +3,7 @@ import string
 import pytest
 
 from app.bot.callbacks import LanguageCallback, MenuAction, MenuCallback
+from app.bot.handlers.chat import chat_actions_keyboard
 from app.bot.i18n import SUPPORTED_LANGUAGES, TRANSLATIONS, normalize_language, t
 from app.bot.keyboards.menus import MAIN_MENU_ITEMS, language_keyboard, main_menu_keyboard
 
@@ -59,3 +60,32 @@ def test_language_keyboard_marks_current_language():
     labels = [b.text for b in keyboard.inline_keyboard[0]]
     assert f"✅ {SUPPORTED_LANGUAGES['km']}" in labels
     assert SUPPORTED_LANGUAGES["en"] in labels
+
+
+def test_chat_hub_keyboard_includes_combined_ai_tools():
+    keyboard = chat_actions_keyboard("en")
+    menu_actions = {
+        MenuCallback.unpack(b.callback_data).action
+        for row in keyboard.inline_keyboard
+        for b in row
+        if b.callback_data.startswith("m:")
+    }
+    assert {
+        MenuAction.MODELS,
+        MenuAction.IMAGE,
+        MenuAction.DOCUMENT,
+        MenuAction.TRANSLATE,
+        MenuAction.CODING,
+        MenuAction.VOICE,
+        MenuAction.HISTORY,
+        MenuAction.MAIN,
+    }.issubset(menu_actions)
+
+    compact = chat_actions_keyboard("en", include_main_menu=False, include_tools=False)
+    compact_actions = {
+        MenuCallback.unpack(b.callback_data).action
+        for row in compact.inline_keyboard
+        for b in row
+        if b.callback_data.startswith("m:")
+    }
+    assert compact_actions == {MenuAction.MODELS, MenuAction.HISTORY}
