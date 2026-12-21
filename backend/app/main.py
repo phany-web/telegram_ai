@@ -40,9 +40,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.telegram_dp = dp
         if settings.webhook_base_url:
             webhook_url = settings.webhook_base_url.rstrip("/") + settings.webhook_path
-            secret = (
-                settings.webhook_secret_token.get_secret_value() if settings.webhook_secret_token else None
-            )
+            secret = settings.telegram_webhook_secret
             await bot.set_webhook(
                 url=webhook_url,
                 secret_token=secret,

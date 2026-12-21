@@ -7,8 +7,10 @@ only works for local development and is rejected in production by `validate_prod
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -242,6 +244,23 @@ class Settings(BaseSettings):
     @property
     def result_backend(self) -> str:
         return _ensure_celery_rediss_ssl(self.celery_result_backend or self.redis_url)
+
+    @property
+    def telegram_webhook_secret(self) -> str | None:
+        """Return a Telegram-safe webhook secret (``[A-Za-z0-9_-]{1,256}``).
+
+        Hosts like Render ``generateValue: true`` may produce base64 containing ``+/=``,
+        which Telegram's ``setWebhook`` rejects. In that case, derive a deterministic
+        hex digest so registration and request verification always agree.
+        """
+        if self.webhook_secret_token is None:
+            return None
+        raw = self.webhook_secret_token.get_secret_value().strip()
+        if not raw:
+            return None
+        if re.fullmatch(r"[A-Za-z0-9_-]{1,256}", raw):
+            return raw
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     @property
     def is_production(self) -> bool:

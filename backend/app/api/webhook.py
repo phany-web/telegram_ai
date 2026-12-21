@@ -39,9 +39,7 @@ async def telegram_webhook(
     if settings.bot_mode != BotMode.WEBHOOK:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Webhook mode is disabled")
 
-    expected_secret = (
-        settings.webhook_secret_token.get_secret_value() if settings.webhook_secret_token else None
-    )
+    expected_secret = settings.telegram_webhook_secret
     if not _verify_secret(x_telegram_bot_api_secret_token, expected_secret):
         logger.warning("Rejected Telegram webhook with invalid secret token")
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid webhook secret")
