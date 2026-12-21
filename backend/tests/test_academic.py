@@ -113,7 +113,7 @@ def test_export_finetune_jsonl(tmp_path: Path, fmt: DatasetFormat):
         assert [c["role"] for c in first["contents"]] == ["user", "model"]
 
 
-def test_academic_keyboard_and_chat_hub_include_academic():
+def test_academic_keyboard_and_chat_hub_are_minimal():
     kb = academic_keyboard("en")
     actions_in_studio = {
         MenuCallback.unpack(b.callback_data).action
@@ -124,13 +124,8 @@ def test_academic_keyboard_and_chat_hub_include_academic():
     assert actions_in_studio == {MenuAction.CHAT, MenuAction.MAIN}
 
     chat_kb = chat_actions_keyboard("en")
-    actions = {
-        MenuCallback.unpack(b.callback_data).action
-        for row in chat_kb.inline_keyboard
-        for b in row
-        if b.callback_data.startswith("m:")
-    }
-    assert MenuAction.ACADEMIC in actions
+    buttons = [b for row in chat_kb.inline_keyboard for b in row]
+    assert len(buttons) == 1
 
 
 def test_combine_with_reply_context():

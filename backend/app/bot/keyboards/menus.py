@@ -8,12 +8,9 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from app.bot.callbacks import LanguageCallback, MenuAction, MenuCallback
 from app.bot.i18n import SUPPORTED_LANGUAGES, t
 
-# Order of the main menu buttons (Academic AI Tutor full-width on top, then two per row).
+# Main menu: single all-in-one chat button.
 MAIN_MENU_ITEMS: list[MenuAction] = [
     MenuAction.CHAT,
-    MenuAction.PROFILE,
-    MenuAction.SETTINGS,
-    MenuAction.HELP,
 ]
 
 

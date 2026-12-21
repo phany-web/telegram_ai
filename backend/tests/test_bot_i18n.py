@@ -62,30 +62,8 @@ def test_language_keyboard_marks_current_language():
     assert SUPPORTED_LANGUAGES["en"] in labels
 
 
-def test_chat_hub_keyboard_includes_combined_ai_tools():
+def test_chat_hub_keyboard_is_minimal():
     keyboard = chat_actions_keyboard("en")
-    menu_actions = {
-        MenuCallback.unpack(b.callback_data).action
-        for row in keyboard.inline_keyboard
-        for b in row
-        if b.callback_data.startswith("m:")
-    }
-    assert {
-        MenuAction.MODELS,
-        MenuAction.IMAGE,
-        MenuAction.DOCUMENT,
-        MenuAction.TRANSLATE,
-        MenuAction.CODING,
-        MenuAction.VOICE,
-        MenuAction.HISTORY,
-        MenuAction.MAIN,
-    }.issubset(menu_actions)
-
-    compact = chat_actions_keyboard("en", include_main_menu=False, include_tools=False)
-    compact_actions = {
-        MenuCallback.unpack(b.callback_data).action
-        for row in compact.inline_keyboard
-        for b in row
-        if b.callback_data.startswith("m:")
-    }
-    assert compact_actions == {MenuAction.MODELS, MenuAction.HISTORY}
+    buttons = [b for row in keyboard.inline_keyboard for b in row]
+    assert len(buttons) == 1
+    assert buttons[0].text == t("en", "button.new_chat")

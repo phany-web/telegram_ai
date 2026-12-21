@@ -32,7 +32,7 @@ router = Router(name="chat")
 
 
 def chat_actions_keyboard(
-    lang: str, *, include_main_menu: bool = True, include_tools: bool = True
+    lang: str, *, include_main_menu: bool = False, include_tools: bool = False
 ) -> InlineKeyboardMarkup:
     rows = [
         [
@@ -40,53 +40,8 @@ def chat_actions_keyboard(
                 text=t(lang, "button.new_chat"),
                 callback_data=ChatCallback(action=ChatAction.NEW).pack(),
             ),
-            InlineKeyboardButton(
-                text=t(lang, "button.switch_model"),
-                callback_data=MenuCallback(action=MenuAction.MODELS).pack(),
-            ),
-            InlineKeyboardButton(
-                text=t(lang, "button.history"),
-                callback_data=MenuCallback(action=MenuAction.HISTORY).pack(),
-            ),
         ]
     ]
-    if include_tools:
-        rows.extend(
-            [
-                [
-                    InlineKeyboardButton(
-                        text=t(lang, "menu.academic"),
-                        callback_data=MenuCallback(action=MenuAction.ACADEMIC).pack(),
-                    ),
-                ],
-                [
-                    InlineKeyboardButton(
-                        text=t(lang, "menu.image"),
-                        callback_data=MenuCallback(action=MenuAction.IMAGE).pack(),
-                    ),
-                    InlineKeyboardButton(
-                        text=t(lang, "menu.document"),
-                        callback_data=MenuCallback(action=MenuAction.DOCUMENT).pack(),
-                    ),
-                ],
-                [
-                    InlineKeyboardButton(
-                        text=t(lang, "menu.translate"),
-                        callback_data=MenuCallback(action=MenuAction.TRANSLATE).pack(),
-                    ),
-                    InlineKeyboardButton(
-                        text=t(lang, "menu.coding"),
-                        callback_data=MenuCallback(action=MenuAction.CODING).pack(),
-                    ),
-                ],
-                [
-                    InlineKeyboardButton(
-                        text=t(lang, "menu.voice"),
-                        callback_data=MenuCallback(action=MenuAction.VOICE).pack(),
-                    ),
-                ],
-            ]
-        )
     if include_main_menu:
         rows.append(
             [
@@ -195,6 +150,6 @@ async def handle_chat_message(
     await send_formatted_reply(
         message,
         reply.text,
-        reply_markup=chat_actions_keyboard(lang, include_main_menu=False, include_tools=False),
+        reply_markup=None,
         footer_html=footer,
     )
