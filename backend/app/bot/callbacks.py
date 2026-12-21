@@ -71,7 +71,7 @@ class DocumentCallback(CallbackData, prefix="doc"):
 
 
 class TranslateCallback(CallbackData, prefix="tr"):
-    target: str  # e.g. "km", "en", "fr", "ja", "zh", "ko", "th", "auto"
+    target: str  # e.g. "km", "en", "fr", "ja", "zh", "ko", "auto"
 
 
 class CodingMode(StrEnum):

@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { DataState, Modal, PageHeader, PaginationBar, StatusBadge, formatDate } from "../components/ui";
+import {
+  DataState,
+  MobileListCard,
+  Modal,
+  PageHeader,
+  PaginationBar,
+  StatusBadge,
+  formatDate,
+} from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../services/api";
 import type {
@@ -67,7 +75,7 @@ export function AnnouncementsPage() {
             <button
               type="button"
               onClick={() => setShowAdd(true)}
-              className="rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-400"
+              className="w-full rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-400 active:scale-[0.99] sm:w-auto sm:py-2"
             >
               New Announcement
             </button>
@@ -76,7 +84,44 @@ export function AnnouncementsPage() {
       />
 
       <DataState loading={loading} error={error} empty={data?.items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {data?.items.map((a) => (
+            <MobileListCard key={a.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 font-semibold text-white">{a.title}</div>
+                <StatusBadge value={a.status} />
+              </div>
+              <p className="mt-1.5 line-clamp-2 text-xs text-slate-400">{a.content}</p>
+              <div className="mt-2.5 text-xs text-slate-500">
+                Sent: {a.sent_count} · Failed: {a.failed_count} · {formatDate(a.created_at)}
+              </div>
+              {canEdit && (
+                <div className="mt-3 flex gap-2 border-t border-slate-800/80 pt-3">
+                  {a.status !== "cancelled" && a.status !== "sent" && (
+                    <button
+                      type="button"
+                      onClick={() => cancelAnn(a)}
+                      className="flex-1 rounded-xl border border-slate-700/80 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition active:scale-95"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => deleteAnn(a)}
+                    className="flex-1 rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300 transition active:scale-95"
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>
@@ -135,33 +180,36 @@ export function AnnouncementsPage() {
         <Modal title="New Announcement" onClose={() => setShowAdd(false)}>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Title</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Title</label>
               <input
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Message</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Message</label>
               <textarea
                 required
                 rows={4}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:justify-end">
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300"
+                className="rounded-xl border border-slate-700 px-3.5 py-2.5 text-sm text-slate-300 sm:py-2"
               >
                 Cancel
               </button>
-              <button type="submit" className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white">
+              <button
+                type="submit"
+                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 sm:py-2"
+              >
                 Create Draft
               </button>
             </div>
@@ -193,7 +241,28 @@ export function AuditLogsPage() {
     <div>
       <PageHeader title="Audit Logs" subtitle="Immutable trail of administrator actions." />
       <DataState loading={loading} error={error} empty={data?.items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {data?.items.map((log) => (
+            <MobileListCard key={log.id}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-indigo-300">{log.action}</span>
+                <span className="font-mono text-[11px] text-slate-400">
+                  {log.resource_type}
+                  {log.resource_id ? `#${log.resource_id}` : ""}
+                </span>
+              </div>
+              <div className="mt-1.5 text-xs text-slate-300">{log.admin_email ?? "system"}</div>
+              <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                <span>{formatDate(log.created_at)}</span>
+                <span className="font-mono">{log.ip_address ?? "—"}</span>
+              </div>
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>
@@ -278,7 +347,7 @@ export function AdminsPage() {
           <button
             type="button"
             onClick={() => setShowAdd(true)}
-            className="rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-400"
+            className="w-full rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-400 active:scale-[0.99] sm:w-auto sm:py-2"
           >
             Add Admin
           </button>
@@ -286,7 +355,36 @@ export function AdminsPage() {
       />
 
       <DataState loading={loading} error={error} empty={items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {items.map((a) => (
+            <MobileListCard key={a.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-white">{a.name}</div>
+                  <div className="truncate text-xs text-slate-400">{a.email}</div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <StatusBadge value={a.role} />
+                  <StatusBadge value={a.status} />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs text-slate-400">
+                <span>Login: {formatDate(a.last_login_at)}</span>
+                <button
+                  type="button"
+                  onClick={() => toggleStatus(a)}
+                  className="rounded-xl border border-slate-700/80 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition active:scale-95"
+                >
+                  {a.status === "active" ? "Disable" : "Enable"}
+                </button>
+              </div>
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>
@@ -330,56 +428,61 @@ export function AdminsPage() {
         <Modal title="Add Administrator" onClose={() => setShowAdd(false)}>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Name</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Name</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Email</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Password (min 10 chars)</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                Password (min 10 chars)
+              </label>
               <input
                 type="password"
                 required
                 minLength={10}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Role</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Role</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as AdminRole)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               >
                 <option value="support">Support</option>
                 <option value="admin">Admin</option>
                 <option value="super_admin">Super Admin</option>
               </select>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:justify-end">
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300"
+                className="rounded-xl border border-slate-700 px-3.5 py-2.5 text-sm text-slate-300 sm:py-2"
               >
                 Cancel
               </button>
-              <button type="submit" className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white">
+              <button
+                type="submit"
+                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 sm:py-2"
+              >
                 Create Admin
               </button>
             </div>
@@ -440,31 +543,31 @@ export function SettingsPage() {
       {canEdit && (
         <form
           onSubmit={handleSave}
-          className="mb-6 grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:grid-cols-4"
+          className="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-4 sm:mb-6 sm:grid-cols-4"
         >
           <input
             required
             placeholder="Key (e.g. user_rpm)"
             value={keyInput}
             onChange={(e) => setKeyInput(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:py-2 sm:text-sm"
           />
           <input
             required
             placeholder="JSON or value (e.g. 20)"
             value={valInput}
             onChange={(e) => setValInput(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:py-2 sm:text-sm"
           />
           <input
             placeholder="Description (optional)"
             value={descInput}
             onChange={(e) => setDescInput(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:py-2 sm:text-sm"
           />
           <button
             type="submit"
-            className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-400"
+            className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-400 active:scale-[0.99] sm:py-2"
           >
             Save Setting
           </button>
@@ -472,7 +575,24 @@ export function SettingsPage() {
       )}
 
       <DataState loading={loading} error={error} empty={items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {items.map((s) => (
+            <MobileListCard key={s.id}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-mono text-xs font-semibold text-indigo-300">{s.setting_key}</span>
+                <span className="rounded-lg bg-slate-800 px-2 py-0.5 font-mono text-xs text-white">
+                  {JSON.stringify(s.setting_value)}
+                </span>
+              </div>
+              {s.description && <p className="mt-1.5 text-xs text-slate-400">{s.description}</p>}
+              <div className="mt-2 text-[11px] text-slate-500">{formatDate(s.updated_at)}</div>
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>

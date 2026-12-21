@@ -3,7 +3,8 @@
 Models are tried in this order, each followed by its fallback chain (duplicates skipped):
   1. the model explicitly requested (e.g. the conversation's model)
   2. the user's default model (user_settings.default_model_id)
-  3. the global default model for the request's model type (last resort)
+  3. the global default model for the request's model type
+  4. any remaining usable models of the same type (automatic fallback)
 
 "Usable" means: enabled, the right model type, and its provider is active.
 
@@ -152,8 +153,7 @@ class AIRouter:
             if user_model_id is not None and user_model_id != model_id:
                 starts.append(await self.repo.get_model(user_model_id))
         starts.append(await self.repo.get_default_model(model_type))
-        if model_type != ModelType.TEXT:
-            starts.extend(await self.repo.list_usable_models(model_type))
+        starts.extend(await self.repo.list_usable_models(model_type))
 
         candidates: list[AIModel] = []
         seen: set[int] = set()
@@ -245,6 +245,11 @@ class AIRouter:
                     error: ProviderError = ProviderTimeoutError(f"No answer within {self.timeout:.0f}s")
                 except ProviderError as exc:
                     error = exc
+                except Exception as exc:
+                    logger.exception(
+                        "Unexpected error calling model=%s provider=%s", model.id, model.provider_id
+                    )
+                    error = ProviderUnavailableError(f"Unexpected error ({type(exc).__name__})")
                 else:
                     in_tok, out_tok = extract_tokens(result) if extract_tokens else (0, 0)
                     self._log_usage(
@@ -299,7 +304,7 @@ class AIRouter:
         temperature: float | None = None,
     ) -> RoutedTextResult:
         async def _call(provider: AIProvider, model: AIModel) -> TextResult:
-            return await provider.generate_text(
+            text_result = await provider.generate_text(
                 TextRequest(
                     model=model.model_identifier,
                     messages=messages,
@@ -308,6 +313,9 @@ class AIRouter:
                     temperature=temperature,
                 )
             )
+            if not text_result.text or not text_result.text.strip():
+                raise ProviderUnavailableError("Provider returned an empty response")
+            return text_result
 
         result, model, used_fallback = await self._run_with_fallback(
             ModelType.TEXT,

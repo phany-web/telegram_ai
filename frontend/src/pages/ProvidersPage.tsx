@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { DataState, Modal, PageHeader, StatusBadge, formatDate } from "../components/ui";
+import {
+  DataState,
+  MobileListCard,
+  Modal,
+  PageHeader,
+  StatusBadge,
+  formatDate,
+} from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../services/api";
 import type { AIProvider, ProviderType } from "../types/admin";
@@ -70,7 +77,7 @@ export function ProvidersPage() {
             <button
               type="button"
               onClick={() => setShowAdd(true)}
-              className="rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-400"
+              className="w-full rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-400 active:scale-[0.99] sm:w-auto sm:py-2"
             >
               Add Provider
             </button>
@@ -79,13 +86,61 @@ export function ProvidersPage() {
       />
 
       {notice && (
-        <div className="mb-4 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-sm text-indigo-200">
+        <div className="mb-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-2.5 text-sm text-indigo-200">
           {notice}
         </div>
       )}
 
       <DataState loading={loading} error={error} empty={items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {items.map((p) => (
+            <MobileListCard key={p.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-white">{p.name}</div>
+                  <div className="mt-0.5 text-xs text-slate-400">
+                    <span className="uppercase text-slate-300">{p.provider_type}</span> ·{" "}
+                    <span className="font-mono">{p.api_key_hint}</span>
+                  </div>
+                </div>
+                <StatusBadge value={p.status} />
+              </div>
+
+              {p.last_error && (
+                <div className="mt-2 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300 break-words">
+                  {p.last_error}
+                </div>
+              )}
+
+              <div className="mt-3 text-xs text-slate-400">
+                Last check: {formatDate(p.last_health_check_at)}
+              </div>
+
+              {canEdit && (
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-800/80 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => handleTest(p)}
+                    className="rounded-xl border border-slate-700/80 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition active:scale-95"
+                  >
+                    Test
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleStatus(p)}
+                    className="rounded-xl border border-slate-700/80 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition active:scale-95"
+                  >
+                    {p.status === "active" ? "Disable" : "Enable"}
+                  </button>
+                </div>
+              )}
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>
@@ -139,20 +194,20 @@ export function ProvidersPage() {
         <Modal title="Add AI Provider" onClose={() => setShowAdd(false)}>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Name</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Name</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Provider Type</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Provider Type</label>
               <select
                 value={providerType}
                 onChange={(e) => setProviderType(e.target.value as ProviderType)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               >
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI</option>
@@ -160,32 +215,35 @@ export function ProvidersPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">API Key</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">API Key</label>
               <input
                 type="password"
                 required
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Base URL (optional)</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Base URL (optional)</label>
               <input
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:justify-end">
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300"
+                className="rounded-xl border border-slate-700 px-3.5 py-2.5 text-sm text-slate-300 sm:py-2"
               >
                 Cancel
               </button>
-              <button type="submit" className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white">
+              <button
+                type="submit"
+                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 sm:py-2"
+              >
                 Save Provider
               </button>
             </div>

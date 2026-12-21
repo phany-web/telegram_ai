@@ -1,6 +1,6 @@
 # Telegram AI Assistant
 
-A free, open AI assistant for Telegram. Users can chat with several AI models, generate images, ask questions about documents, translate (Khmer, English, Chinese, Thai and more), get coding help and send voice messages. An admin web dashboard manages users, AI providers, models, usage and announcements.
+A free, open AI assistant for Telegram. Users can chat with several AI models, generate images, ask questions about documents, translate (Khmer, English, Chinese, Japanese and more), get coding help and send voice messages. An admin web dashboard manages users, AI providers, models, usage and announcements.
 
 **The bot is free for every user.** There are no payments, subscriptions, credits or premium tiers. Administrators can set technical limits (rate limits, quotas, file sizes) to keep the service available and control API costs.
 

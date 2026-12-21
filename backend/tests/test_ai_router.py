@@ -78,7 +78,7 @@ async def test_resolution_order_explicit_then_user_then_global(db):
     ]
     assert ids == [explicit.id, user_choice.id, global_default.id]
     ids = [m.id for m in await router.resolve_candidates(ModelType.TEXT, user_id=user.id)]
-    assert ids == [user_choice.id, global_default.id]
+    assert ids == [user_choice.id, global_default.id, explicit.id]
 
 
 async def test_unusable_models_are_skipped(db):
@@ -207,3 +207,27 @@ async def test_usage_is_attributed_to_user(db):
     await ask(router_for(db, FakeAdapter({"main": [ok()]})), user_id=user.id)
     [log] = await usage(db)
     assert log.user_id == user.id
+
+
+async def test_auto_switches_to_other_usable_text_model_without_explicit_fallback(db):
+    provider = await make_provider(db)
+    await make_model(db, provider, "main", default=True, order=1)
+    other = await make_model(db, provider, "other", order=2)
+    adapter = FakeAdapter({"main": [ProviderRateLimitError("busy")], "other": [ok("switched")]})
+
+    result = await ask(router_for(db, adapter))
+
+    assert adapter.called_models == ["main", "other"]
+    assert (result.text, result.model.id, result.used_fallback) == ("switched", other.id, True)
+
+
+async def test_empty_response_triggers_auto_fallback_to_next_model(db):
+    provider = await make_provider(db)
+    await make_model(db, provider, "main", default=True, order=1)
+    other = await make_model(db, provider, "other", order=2)
+    adapter = FakeAdapter({"main": [ok("   "), ok("")], "other": [ok("real answer")]})
+
+    result = await ask(router_for(db, adapter))
+
+    assert adapter.called_models == ["main", "main", "other"]
+    assert (result.text, result.model.id, result.used_fallback) == ("real answer", other.id, True)

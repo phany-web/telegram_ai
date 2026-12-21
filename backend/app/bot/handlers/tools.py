@@ -30,7 +30,6 @@ _TRANSLATE_BUTTONS: list[tuple[str, str]] = [
     ("ja", "🇯🇵 Japanese"),
     ("zh", "🇨🇳 Chinese"),
     ("ko", "🇰🇷 Korean"),
-    ("th", "🇹🇭 Thai"),
 ]
 
 

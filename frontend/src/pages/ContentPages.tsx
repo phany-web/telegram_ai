@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { DataState, Modal, PageHeader, PaginationBar, StatusBadge, formatDate } from "../components/ui";
+import {
+  DataState,
+  MobileListCard,
+  Modal,
+  PageHeader,
+  PaginationBar,
+  StatusBadge,
+  formatDate,
+} from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../services/api";
 import type { ConversationAdmin, DocumentAdmin, ImageAdmin, MessageAdmin, Paginated } from "../types/admin";
@@ -45,7 +53,40 @@ export function ConversationsPage() {
     <div>
       <PageHeader title="Conversations" subtitle="Inspect and moderate Telegram user conversations." />
       <DataState loading={loading} error={error} empty={data?.items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {data?.items.map((c) => (
+            <MobileListCard key={c.id}>
+              <div className="font-semibold text-white">{c.title}</div>
+              <div className="mt-1 text-xs text-slate-400">
+                <span className="text-slate-300">{c.user_name}</span> · {c.model_name ?? "—"} ·{" "}
+                {c.message_count} msgs
+              </div>
+              <div className="mt-1 text-xs text-slate-500">{formatDate(c.updated_at)}</div>
+              <div className="mt-3 flex gap-2 border-t border-slate-800/80 pt-3">
+                <button
+                  type="button"
+                  onClick={() => viewMessages(c)}
+                  className="flex-1 rounded-xl border border-slate-700/80 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition active:scale-95"
+                >
+                  View Messages
+                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => remove(c)}
+                    className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300 transition active:scale-95"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>
@@ -100,11 +141,11 @@ export function ConversationsPage() {
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`rounded-lg p-3 text-sm ${
+                className={`rounded-xl p-3 text-sm ${
                   m.role === "user" ? "bg-slate-800 text-slate-100" : "bg-indigo-500/10 text-indigo-100"
                 }`}
               >
-                <div className="mb-1 text-xs font-semibold uppercase text-slate-400">{m.role}</div>
+                <div className="mb-1 text-[11px] font-semibold uppercase text-slate-400">{m.role}</div>
                 <div className="whitespace-pre-wrap break-words">{m.content}</div>
               </div>
             ))}
@@ -136,7 +177,26 @@ export function ImagesPage() {
     <div>
       <PageHeader title="Image Generations" subtitle="Audit generated image requests and statuses." />
       <DataState loading={loading} error={error} empty={data?.items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {data?.items.map((img) => (
+            <MobileListCard key={img.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="line-clamp-2 text-sm font-medium text-white">{img.prompt}</div>
+                <StatusBadge value={img.status} />
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <span className="font-mono text-slate-300">ID: {img.user_telegram_id ?? "—"}</span>
+                <span>·</span>
+                <span>{img.model_name ?? "—"}</span>
+              </div>
+              <div className="mt-1 text-xs text-slate-500">{formatDate(img.created_at)}</div>
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>
@@ -205,7 +265,37 @@ export function DocumentsPage() {
     <div>
       <PageHeader title="Documents" subtitle="Uploaded user documents (temp files are removed after extraction)." />
       <DataState loading={loading} error={error} empty={data?.items.length === 0}>
-        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+        {/* Mobile card list */}
+        <div className="space-y-3 md:hidden">
+          {data?.items.map((d) => (
+            <MobileListCard key={d.id}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-white">{d.file_name}</div>
+                  <div className="mt-0.5 text-xs text-slate-400">
+                    <span className="uppercase text-slate-300">{d.file_type}</span> ·{" "}
+                    {(d.file_size / 1024).toFixed(1)} KB · {d.chunk_count} chunks
+                  </div>
+                </div>
+                <StatusBadge value={d.processing_status} />
+              </div>
+              {canEdit && (
+                <div className="mt-3 flex justify-end border-t border-slate-800/80 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => remove(d)}
+                    className="rounded-xl bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-300 transition active:scale-95"
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
+            </MobileListCard>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/70 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
               <tr>

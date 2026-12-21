@@ -20,7 +20,6 @@ TRANSLATION_TARGETS: dict[str, str] = {
     "ja": "Japanese",
     "zh": "Chinese",
     "ko": "Korean",
-    "th": "Thai",
 }
 
 _CODING_PROMPTS: dict[str, str] = {
