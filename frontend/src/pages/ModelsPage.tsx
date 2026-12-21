@@ -17,6 +17,12 @@ export function ModelsPage() {
   const [displayName, setDisplayName] = useState("");
   const [modelType, setModelType] = useState<ModelType>("text");
   const [category, setCategory] = useState<ModelCategory>("general");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [discovered, setDiscovered] = useState<
+    Array<{ identifier: string; display_name: string; suggested_type: ModelType }>
+  >([]);
+  const [discovering, setDiscovering] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -35,23 +41,51 @@ export function ModelsPage() {
     load();
   }, [load]);
 
+  async function handleDiscover() {
+    if (!providerId) return;
+    setDiscovering(true);
+    setFormError(null);
+    try {
+      const list = await apiRequest<
+        Array<{ identifier: string; display_name: string; suggested_type: ModelType }>
+      >(`/admin/providers/${providerId}/discover`);
+      setDiscovered(list);
+      if (list.length === 0) {
+        setFormError("No models returned by this provider.");
+      }
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to load models from provider");
+    } finally {
+      setDiscovering(false);
+    }
+  }
+
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
-    await apiRequest("/admin/models", {
-      method: "POST",
-      body: {
-        provider_id: providerId,
-        model_identifier: identifier,
-        display_name: displayName || null,
-        model_type: modelType,
-        category,
-        validate_remote: true,
-      },
-    });
-    setIdentifier("");
-    setDisplayName("");
-    setShowAdd(false);
-    load();
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      await apiRequest("/admin/models", {
+        method: "POST",
+        body: {
+          provider_id: providerId,
+          model_identifier: identifier.trim(),
+          display_name: displayName.trim() || null,
+          model_type: modelType,
+          category,
+          validate_remote: true,
+        },
+      });
+      setIdentifier("");
+      setDisplayName("");
+      setDiscovered([]);
+      setShowAdd(false);
+      load();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to add model");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function toggleEnabled(m: AIModel) {
@@ -218,39 +252,92 @@ export function ModelsPage() {
       </DataState>
 
       {showAdd && (
-        <Modal title="Add AI Model" onClose={() => setShowAdd(false)}>
+        <Modal
+          title="Add AI Model"
+          onClose={() => {
+            setShowAdd(false);
+            setFormError(null);
+          }}
+        >
           <form onSubmit={handleCreate} className="space-y-4">
+            {formError && (
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                {formError}
+              </div>
+            )}
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">Provider</label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-medium text-slate-300">Provider</label>
+                <button
+                  type="button"
+                  onClick={handleDiscover}
+                  disabled={discovering || !providerId}
+                  className="text-xs font-medium text-indigo-400 hover:text-indigo-300 disabled:opacity-50"
+                >
+                  {discovering ? "Loading models..." : "Load available models"}
+                </button>
+              </div>
               <select
                 value={providerId}
-                onChange={(e) => setProviderId(Number(e.target.value))}
+                onChange={(e) => {
+                  setProviderId(Number(e.target.value));
+                  setDiscovered([]);
+                }}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               >
                 {providers.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {p.name} ({p.provider_type})
                   </option>
                 ))}
               </select>
             </div>
+            {discovered.length > 0 && (
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  Pick from provider models
+                </label>
+                <select
+                  value=""
+                  onChange={(e) => {
+                    const picked = discovered.find((d) => d.identifier === e.target.value);
+                    if (picked) {
+                      setIdentifier(picked.identifier);
+                      if (!displayName) setDisplayName(picked.display_name);
+                      setModelType(picked.suggested_type);
+                    }
+                  }}
+                  className="w-full rounded-xl border border-indigo-500/40 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
+                >
+                  <option value="">-- Select a valid model ID ({discovered.length} found) --</option>
+                  {discovered.map((d) => (
+                    <option key={d.identifier} value={d.identifier}>
+                      {d.identifier} ({d.suggested_type})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">Model Identifier</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                Model Identifier (real API ID)
+              </label>
               <input
                 required
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. gemini-flash-latest"
+                placeholder="e.g. gemini-2.5-flash or gpt-4o-mini"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Display Name (optional)
+                Display Name (shown to users in Telegram)
               </label>
               <input
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="e.g. Think AI"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
               />
             </div>
@@ -294,9 +381,10 @@ export function ModelsPage() {
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 sm:py-2"
+                disabled={submitting}
+                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 disabled:opacity-50 sm:py-2"
               >
-                Add Model
+                {submitting ? "Adding..." : "Add Model"}
               </button>
             </div>
           </form>

@@ -23,6 +23,8 @@ export function ProvidersPage() {
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -41,15 +43,23 @@ export function ProvidersPage() {
 
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
-    await apiRequest("/admin/providers", {
-      method: "POST",
-      body: { name, provider_type: providerType, api_key: apiKey, base_url: baseUrl || null },
-    });
-    setName("");
-    setApiKey("");
-    setBaseUrl("");
-    setShowAdd(false);
-    load();
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      await apiRequest("/admin/providers", {
+        method: "POST",
+        body: { name: name.trim(), provider_type: providerType, api_key: apiKey.trim(), base_url: baseUrl.trim() || null },
+      });
+      setName("");
+      setApiKey("");
+      setBaseUrl("");
+      setShowAdd(false);
+      load();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Failed to save provider");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function handleTest(p: AIProvider) {
@@ -191,12 +201,26 @@ export function ProvidersPage() {
       </DataState>
 
       {showAdd && (
-        <Modal title="Add AI Provider" onClose={() => setShowAdd(false)}>
-          <form onSubmit={handleCreate} className="space-y-4">
+        <Modal
+          title="Add AI Provider"
+          onClose={() => {
+            setShowAdd(false);
+            setFormError(null);
+          }}
+        >
+          <form onSubmit={handleCreate} autoComplete="off" className="space-y-4">
+            {formError && (
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+                {formError}
+              </div>
+            )}
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-300">Name</label>
               <input
                 required
+                name="provider_name"
+                autoComplete="off"
+                placeholder="e.g. Google Gemini"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
@@ -219,6 +243,9 @@ export function ProvidersPage() {
               <input
                 type="password"
                 required
+                name="provider_api_key"
+                autoComplete="new-password"
+                placeholder="Paste your provider API key"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
@@ -227,6 +254,8 @@ export function ProvidersPage() {
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-300">Base URL (optional)</label>
               <input
+                name="provider_base_url"
+                autoComplete="off"
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-base text-white focus:border-indigo-500 focus:outline-none sm:text-sm"
@@ -235,16 +264,20 @@ export function ProvidersPage() {
             <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:justify-end">
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => {
+                  setShowAdd(false);
+                  setFormError(null);
+                }}
                 className="rounded-xl border border-slate-700 px-3.5 py-2.5 text-sm text-slate-300 sm:py-2"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 sm:py-2"
+                disabled={submitting}
+                className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 disabled:opacity-50 sm:py-2"
               >
-                Save Provider
+                {submitting ? "Saving..." : "Save Provider"}
               </button>
             </div>
           </form>
