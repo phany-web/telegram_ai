@@ -168,9 +168,9 @@ def build_academic_chat_prompt(
     *,
     knowledge_context: str | None = None,
 ) -> str:
-    """Build the main chat system prompt with Academic English persona and optional RAG context."""
+    """Build the main chat prompt with the all-in-one Academic English Tutor persona and RAG context."""
     parts = [
-        _CORE_ACADEMIC_PERSONA,
+        ACADEMIC_MODE_PROMPTS[AcademicMode.ALL],
         _STYLE_INSTRUCTIONS.get(style, _STYLE_INSTRUCTIONS[ResponseStyle.BALANCED]),
     ]
     if knowledge_context:

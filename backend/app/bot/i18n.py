@@ -147,15 +147,16 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "button.prev_page": "⬅️ Prev",
         "button.next_page": "Next ➡️",
         "chat.ready": (
-            "💬 <b>AI Chat</b>\n\n"
+            "🎓 <b>Academic AI Tutor (All-in-One)</b>\n\n"
             "Model: <b>{model}</b>\n\n"
-            "Send any message, voice note, or document — or choose a tool below."
+            "Send any essay, question, Q&amp;A for literal breakdown, voice note, or PDF/DOCX "
+            "paper — or reply to any message."
         ),
         "chat.ready_active": (
-            "💬 <b>AI Chat</b>\n\n"
+            "🎓 <b>Academic AI Tutor (All-in-One)</b>\n\n"
             "Conversation: <b>{title}</b>\n"
             "Model: <b>{model}</b>\n\n"
-            "Send a message, voice note, or document to continue, or choose a tool below."
+            "Send a message, voice note, or PDF/DOCX paper to continue, or reply to any message."
         ),
         "chat.new_started": (
             "🆕 <b>New conversation</b>\n\n"
@@ -412,15 +413,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "button.prev_page": "⬅️ មុន",
         "button.next_page": "បន្ទាប់ ➡️",
         "chat.ready": (
-            "💬 <b>ជជែកជាមួយ AI</b>\n\n"
+            "🎓 <b>គ្រូបង្រៀន Academic AI (រួមបញ្ចូលទាំងអស់)</b>\n\n"
             "ម៉ូដែល៖ <b>{model}</b>\n\n"
-            "សូមផ្ញើសារ សំឡេង ឬឯកសារណាមួយ — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
+            "ផ្ញើ Essay សំណួរ ចម្លើយសម្រាប់វិភាគពាក្យផ្ទាល់ សំឡេង ឬឯកសារ PDF/DOCX — ឬ Reply លើសារណាមួយ។"
         ),
         "chat.ready_active": (
-            "💬 <b>ជជែកជាមួយ AI</b>\n\n"
+            "🎓 <b>គ្រូបង្រៀន Academic AI (រួមបញ្ចូលទាំងអស់)</b>\n\n"
             "ការសន្ទនា៖ <b>{title}</b>\n"
             "ម៉ូដែល៖ <b>{model}</b>\n\n"
-            "សូមផ្ញើសារ សំឡេង ឬឯកសារដើម្បីបន្ត — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
+            "ផ្ញើសារ សំឡេង ឬឯកសារ PDF/DOCX ដើម្បីបន្ត — ឬ Reply លើសារណាមួយ។"
         ),
         "chat.new_started": (
             "🆕 <b>ការសន្ទនាថ្មី</b>\n\nម៉ូដែល៖ <b>{model}</b>\n\nសូមផ្ញើសារ សំឡេង ឬឯកសារណាមួយ — ឬជ្រើសរើសឧបករណ៍ខាងក្រោម។"
