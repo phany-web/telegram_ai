@@ -1,0 +1,45 @@
+# Render Blueprint for Telegram AI Assistant (API + Telegram Webhook + Admin Dashboard)
+# Deploy via: https://dashboard.render.com/blueprints -> New Blueprint Instance
+# Uses external Neon PostgreSQL and Upstash Redis (configure secrets in Render Dashboard).
+
+services:
+  - type: web
+    name: telegram-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/system/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: BOT_MODE
+        value: webhook
+      - key: WEBHOOK_PATH
+        value: /telegram/webhook
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: WEBHOOK_SECRET_TOKEN
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
