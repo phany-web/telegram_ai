@@ -97,6 +97,26 @@ def test_build_pdf_bytes_roundtrip():
     assert "Task Response" in extracted
 
 
+def test_build_pdf_bytes_khmer_and_english():
+    spec = {
+        "title": "គំរូស្គ្រីបណែនាំខ្លួន (Self-Introduction Scripts)",
+        "subtitle": "ពេលណែនាំខ្លួននិយាយដូចម្តេច",
+        "sections": [
+            {
+                "heading": "1. Standard Academic Style",
+                "paragraphs": [
+                    "Good morning, everyone. My name is Dara.",
+                    "ប្រែជាខ្មែរ៖ អរុណសួស្តីអ្នកទាំងអស់គ្នា ខ្ញុំឈ្មោះ តារា។",
+                ],
+                "bullets": ["កុំនិយាយលឿនពេក (Do not speak too fast)"],
+            }
+        ],
+    }
+    raw = build_pdf_bytes(spec)
+    assert raw.startswith(b"%PDF")
+    assert len(raw) > 500
+
+
 def test_build_xlsx_bytes_roundtrip():
     spec = {
         "title": "Academic Word List",

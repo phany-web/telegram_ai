@@ -5,8 +5,10 @@ from __future__ import annotations
 import io
 import json
 import re
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 from typing import Any
 
 import docx
@@ -24,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.models import AIModel, User
 from app.models.enums import MessageRole, RequestType
+from app.repositories.conversations import ConversationRepository
 from app.services.ai.router import AIRouter
 from app.services.ai.types import ChatMessage
 
@@ -128,6 +131,32 @@ def _extract_json_object(raw: str) -> dict[str, Any]:
     return {}
 
 
+_KHMER_RE = re.compile(r"[\u1780-\u17FF]")
+
+_KHMER_FONT_CANDIDATES: tuple[Path, ...] = (
+    Path("/usr/share/fonts/truetype/khmeros/KhmerOSbattambang.ttf"),
+    Path("/usr/share/fonts/truetype/khmeros/KhmerOSsiemreap.ttf"),
+    Path("/usr/share/fonts/truetype/khmeros/KhmerOS.ttf"),
+    Path("/usr/share/fonts/truetype/khmeros/KhmerOSsys.ttf"),
+    Path("C:/Windows/Fonts/KhmerOSbattambang.ttf"),
+    Path("C:/Windows/Fonts/KhmerOSsiemreap.ttf"),
+    Path("C:/Windows/Fonts/KhmerOS.ttf"),
+    Path("C:/Windows/Fonts/KhmerUI.ttf"),
+    Path("C:/Windows/Fonts/LeelawUI.ttf"),
+)
+
+
+def _find_khmer_font() -> Path | None:
+    for path in _KHMER_FONT_CANDIDATES:
+        if path.is_file():
+            return path
+    return None
+
+
+def _spec_has_khmer(spec: dict[str, Any]) -> bool:
+    return bool(_KHMER_RE.search(json.dumps(spec, ensure_ascii=False)))
+
+
 def _safe_pdf_text(text: str) -> str:
     """Replace characters unsupported by Helvetica/Latin-1 so PDF generation never crashes."""
     replacements = {
@@ -221,18 +250,34 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
-    title = _safe_pdf_text(str(spec.get("title") or "Academic Document").strip())
-    subtitle = _safe_pdf_text(str(spec.get("subtitle") or "").strip())
+    use_khmer_font = False
+    if _spec_has_khmer(spec):
+        khmer_font = _find_khmer_font()
+        if khmer_font is not None:
+            pdf.add_font("Khmer", "", str(khmer_font))
+            pdf.add_font("Khmer", "B", str(khmer_font))
+            pdf.add_font("Khmer", "I", str(khmer_font))
+            with suppress(Exception):
+                pdf.set_text_shaping(True)
+            use_khmer_font = True
+
+    font_family = "Khmer" if use_khmer_font else "Helvetica"
+
+    def _clean(value: str) -> str:
+        return value if use_khmer_font else _safe_pdf_text(value)
+
+    title = _clean(str(spec.get("title") or "Academic Document").strip())
+    subtitle = _clean(str(spec.get("subtitle") or "").strip())
 
     # Title banner
     pdf.set_fill_color(27, 54, 93)
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font("Helvetica", "B", 18)
+    pdf.set_font(font_family, "B", 18)
     pdf.multi_cell(pdf.epw, 11, title, fill=True, new_x="LMARGIN", new_y="NEXT")
     if subtitle:
         pdf.set_fill_color(240, 244, 248)
         pdf.set_text_color(70, 80, 95)
-        pdf.set_font("Helvetica", "I", 11)
+        pdf.set_font(font_family, "I", 11)
         pdf.multi_cell(pdf.epw, 7, subtitle, fill=True, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
@@ -240,20 +285,20 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
     for sec in spec.get("sections") or []:
         if not isinstance(sec, dict):
             continue
-        heading = _safe_pdf_text(str(sec.get("heading") or "").strip())
+        heading = _clean(str(sec.get("heading") or "").strip())
         if heading:
             pdf.set_text_color(27, 54, 93)
-            pdf.set_font("Helvetica", "B", 13)
+            pdf.set_font(font_family, "B", 13)
             pdf.multi_cell(pdf.epw, 8, heading, new_x="LMARGIN", new_y="NEXT")
             pdf.set_text_color(30, 30, 30)
-        pdf.set_font("Helvetica", "", 11)
+        pdf.set_font(font_family, "", 11)
         for para in sec.get("paragraphs") or []:
-            p_text = _safe_pdf_text(str(para).strip())
+            p_text = _clean(str(para).strip())
             if p_text:
                 pdf.multi_cell(pdf.epw, 6, p_text, new_x="LMARGIN", new_y="NEXT")
                 pdf.ln(2)
         for bullet in sec.get("bullets") or []:
-            b_text = _safe_pdf_text(str(bullet).strip())
+            b_text = _clean(str(bullet).strip())
             if b_text:
                 pdf.multi_cell(pdf.epw, 6, f"  * {b_text}", new_x="LMARGIN", new_y="NEXT")
         pdf.ln(2)
@@ -261,31 +306,31 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
     for tbl_spec in spec.get("tables") or []:
         if not isinstance(tbl_spec, dict):
             continue
-        headers = [_safe_pdf_text(str(h)) for h in (tbl_spec.get("headers") or [])]
+        headers = [_clean(str(h)) for h in (tbl_spec.get("headers") or [])]
         rows = tbl_spec.get("rows") or []
         if not headers:
             continue
-        tbl_title = _safe_pdf_text(str(tbl_spec.get("title") or "").strip())
+        tbl_title = _clean(str(tbl_spec.get("title") or "").strip())
         if tbl_title:
             pdf.set_text_color(27, 54, 93)
-            pdf.set_font("Helvetica", "B", 12)
+            pdf.set_font(font_family, "B", 12)
             pdf.multi_cell(pdf.epw, 7, tbl_title, new_x="LMARGIN", new_y="NEXT")
             pdf.set_text_color(30, 30, 30)
         col_w = pdf.epw / max(1, len(headers))
         pdf.set_fill_color(27, 54, 93)
         pdf.set_text_color(255, 255, 255)
-        pdf.set_font("Helvetica", "B", 10)
+        pdf.set_font(font_family, "B", 10)
         for h in headers:
             pdf.cell(col_w, 7, h[:32], border=1, fill=True)
         pdf.ln()
         pdf.set_text_color(30, 30, 30)
-        pdf.set_font("Helvetica", "", 10)
+        pdf.set_font(font_family, "", 10)
         for r_idx, row in enumerate(rows):
             if not isinstance(row, list):
                 continue
             pdf.set_fill_color(245, 247, 250) if r_idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
             for idx in range(len(headers)):
-                val = _safe_pdf_text(str(row[idx])) if idx < len(row) else ""
+                val = _clean(str(row[idx])) if idx < len(row) else ""
                 pdf.cell(col_w, 7, val[:32], border=1, fill=True)
             pdf.ln()
         pdf.ln(3)
@@ -459,8 +504,8 @@ _SCHEMA_PROMPTS: dict[OutputFileFormat, str] = {
         '"rows": [["Val 1", "Val 2"]]}]}'
     ),
     OutputFileFormat.PDF: (
-        "Return ONLY valid JSON (no extra commentary) with this exact structure (use English "
-        "ASCII-friendly academic text so it renders cleanly in PDF):\n"
+        "Return ONLY valid JSON (no extra commentary) with this exact structure (keep the same "
+        "language as the user's conversation — English, Khmer, or bilingual):\n"
         '{"title": "Document Title", "subtitle": "Optional subtitle", '
         '"sections": [{"heading": "Section Heading", "paragraphs": ["Paragraph 1"], '
         '"bullets": ["Key point 1"]}], '
@@ -501,6 +546,7 @@ class FileGenerationService:
     def __init__(self, db: AsyncSession, router: AIRouter | None = None) -> None:
         self.db = db
         self.router = router or AIRouter(db)
+        self.conversations = ConversationRepository(db)
 
     async def generate_from_prompt(
         self,
@@ -508,20 +554,38 @@ class FileGenerationService:
         prompt: str,
         *,
         file_format: OutputFileFormat,
+        conversation_id: int | None = None,
     ) -> GeneratedFile:
         cleaned = prompt.strip()
         max_chars = get_settings().max_chat_input_chars
         if len(cleaned) > max_chars:
             cleaned = cleaned[:max_chars]
 
+        messages: list[ChatMessage] = []
+        conv = await self.conversations.get(user.id, conversation_id) if conversation_id is not None else None
+        if conv is None:
+            latest, _ = await self.conversations.list_for_user(user.id, limit=1, offset=0)
+            if latest:
+                conv = latest[0].conversation
+        if conv is not None:
+            recent = await self.conversations.get_recent_messages(user.id, conv.id, limit=10)
+            for msg in recent:
+                if msg.role in (MessageRole.USER, MessageRole.ASSISTANT):
+                    messages.append(ChatMessage(role=msg.role.value, content=msg.content))
+        messages.append(ChatMessage(role=MessageRole.USER, content=cleaned))
+
         system_prompt = (
             "You are an expert Academic English content creator generating structured data for a "
-            f"{_LABEL_BY_FORMAT[file_format]} file. Produce thorough, well-organized, accurate "
-            "academic content.\n\n"
+            f"{_LABEL_BY_FORMAT[file_format]} file. "
+            "IMPORTANT: If there are previous messages in this conversation or a replied-to "
+            "message, and the user asks to export/create a file from them (e.g., 'create pdf', "
+            "'make slides from this', 'export to word'), you MUST faithfully include the EXACT "
+            "questions, answers, scripts, explanations, examples, and language (English and/or "
+            "Khmer) from the conversation. Do NOT invent a generic or unrelated topic.\n\n"
             f"{_SCHEMA_PROMPTS[file_format]}"
         )
         result = await self.router.generate_text(
-            [ChatMessage(role=MessageRole.USER, content=cleaned)],
+            messages,
             request_type=RequestType.DOCUMENT,
             user_id=user.id,
             system_prompt=system_prompt,

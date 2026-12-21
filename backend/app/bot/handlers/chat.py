@@ -141,7 +141,9 @@ async def handle_chat_message(
             async with send_typing_loop(
                 message.bot, message.chat.id, action=TelegramChatAction.UPLOAD_DOCUMENT
             ):
-                generated = await gen_service.generate_from_prompt(user, user_text, file_format=requested_fmt)
+                generated = await gen_service.generate_from_prompt(
+                    user, user_text, file_format=requested_fmt, conversation_id=conv_id
+                )
         except AIContentBlockedError:
             await message.answer(t(lang, "chat.blocked"))
             return
