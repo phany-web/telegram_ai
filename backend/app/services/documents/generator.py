@@ -13,8 +13,12 @@ from typing import Any
 
 import docx
 import openpyxl
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Inches as DocxInches
 from docx.shared import Pt, RGBColor
 from fpdf import FPDF
+from fpdf.fonts import FontFace
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from pptx import Presentation
@@ -181,19 +185,72 @@ def _safe_pdf_text(text: str) -> str:
 # --- Document builders --------------------------------------------------------
 
 
+def _set_docx_run_font(
+    run: Any,
+    font_name: str,
+    size_pt: float,
+    *,
+    bold: bool = False,
+    italic: bool = False,
+    color: RGBColor | None = None,
+) -> None:
+    run.font.name = font_name
+    run.font.size = Pt(size_pt)
+    run.bold = bold
+    run.italic = italic
+    if color is not None:
+        run.font.color.rgb = color
+    r_pr = run._r.get_or_add_rPr()
+    r_fonts = r_pr.find(qn("w:rFonts"))
+    if r_fonts is None:
+        r_fonts = OxmlElement("w:rFonts")
+        r_pr.append(r_fonts)
+    r_fonts.set(qn("w:ascii"), font_name)
+    r_fonts.set(qn("w:hAnsi"), font_name)
+    r_fonts.set(qn("w:cs"), font_name)
+
+
+def _shade_docx_cell(cell: Any, hex_color: str) -> None:
+    tc_pr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), hex_color)
+    tc_pr.append(shd)
+
+
 def build_docx_bytes(spec: dict[str, Any]) -> bytes:
     doc = docx.Document()
+    has_khmer = _spec_has_khmer(spec)
+    font_name = "Khmer OS Siemreap" if has_khmer else "Calibri"
+    body_size = 10.5 if has_khmer else 11.0
+    navy = RGBColor(0x1B, 0x36, 0x5D)
+    slate = RGBColor(0x55, 0x60, 0x70)
+    dark = RGBColor(0x22, 0x22, 0x22)
+    white = RGBColor(0xFF, 0xFF, 0xFF)
+
+    for section in doc.sections:
+        section.top_margin = DocxInches(0.85)
+        section.bottom_margin = DocxInches(0.85)
+        section.left_margin = DocxInches(0.85)
+        section.right_margin = DocxInches(0.85)
+
+    normal_style = doc.styles["Normal"]
+    normal_style.font.name = font_name
+    normal_style.font.size = Pt(body_size)
+
     title = str(spec.get("title") or "Academic Document").strip()
     subtitle = str(spec.get("subtitle") or "").strip()
 
-    title_p = doc.add_heading(title, level=0)
-    if title_p.runs:
-        title_p.runs[0].font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
+    title_p = doc.add_paragraph()
+    title_p.paragraph_format.space_after = Pt(4)
+    title_size = 18.0 if len(title) > 55 else 20.0
+    _set_docx_run_font(title_p.add_run(title), font_name, title_size, bold=True, color=navy)
+
     if subtitle:
-        sub_p = doc.add_paragraph(subtitle)
-        if sub_p.runs:
-            sub_p.runs[0].italic = True
-            sub_p.runs[0].font.color.rgb = RGBColor(0x55, 0x55, 0x55)
+        sub_p = doc.add_paragraph()
+        sub_p.paragraph_format.space_after = Pt(10)
+        _set_docx_run_font(sub_p.add_run(subtitle), font_name, 11.0, italic=True, color=slate)
 
     sections = spec.get("sections") or []
     for sec in sections:
@@ -201,18 +258,24 @@ def build_docx_bytes(spec: dict[str, Any]) -> bytes:
             continue
         heading = str(sec.get("heading") or "").strip()
         if heading:
-            h = doc.add_heading(heading, level=1)
-            if h.runs:
-                h.runs[0].font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
+            h_p = doc.add_paragraph()
+            h_p.paragraph_format.space_before = Pt(12)
+            h_p.paragraph_format.space_after = Pt(4)
+            _set_docx_run_font(h_p.add_run(heading), font_name, 13.5, bold=True, color=navy)
         for para in sec.get("paragraphs") or []:
             p_text = str(para).strip()
             if p_text:
-                p = doc.add_paragraph(p_text)
+                p = doc.add_paragraph()
                 p.paragraph_format.space_after = Pt(6)
+                p.paragraph_format.line_spacing = 1.25
+                _set_docx_run_font(p.add_run(p_text), font_name, body_size, color=dark)
         for bullet in sec.get("bullets") or []:
             b_text = str(bullet).strip()
             if b_text:
-                doc.add_paragraph(b_text, style="List Bullet")
+                bp = doc.add_paragraph(style="List Bullet")
+                bp.paragraph_format.space_after = Pt(3)
+                bp.paragraph_format.line_spacing = 1.2
+                _set_docx_run_font(bp.add_run(b_text), font_name, body_size, color=dark)
 
     tables = spec.get("tables") or []
     for tbl_spec in tables:
@@ -224,21 +287,35 @@ def build_docx_bytes(spec: dict[str, Any]) -> bytes:
             continue
         tbl_title = str(tbl_spec.get("title") or "").strip()
         if tbl_title:
-            doc.add_heading(tbl_title, level=2)
+            tp = doc.add_paragraph()
+            tp.paragraph_format.space_before = Pt(10)
+            tp.paragraph_format.space_after = Pt(4)
+            _set_docx_run_font(tp.add_run(tbl_title), font_name, 12.0, bold=True, color=navy)
         table = doc.add_table(rows=1, cols=len(headers))
         table.style = "Table Grid"
+        table.autofit = True
         for idx, h in enumerate(headers):
             cell = table.rows[0].cells[idx]
-            cell.text = h
-            for p in cell.paragraphs:
-                for run in p.runs:
-                    run.bold = True
-        for row in rows:
+            cell.text = ""
+            _shade_docx_cell(cell, "1B365D")
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_before = Pt(3)
+            p.paragraph_format.space_after = Pt(3)
+            _set_docx_run_font(p.add_run(h), font_name, 10.0, bold=True, color=white)
+        for r_idx, row in enumerate(rows):
             if not isinstance(row, list):
                 continue
             r_cells = table.add_row().cells
             for idx in range(len(headers)):
-                r_cells[idx].text = str(row[idx]) if idx < len(row) else ""
+                cell = r_cells[idx]
+                cell.text = ""
+                if r_idx % 2 == 1:
+                    _shade_docx_cell(cell, "F2F5F9")
+                p = cell.paragraphs[0]
+                p.paragraph_format.space_before = Pt(2)
+                p.paragraph_format.space_after = Pt(2)
+                val = str(row[idx]) if idx < len(row) else ""
+                _set_docx_run_font(p.add_run(val), font_name, 9.5, color=dark)
 
     buf = io.BytesIO()
     doc.save(buf)
@@ -247,6 +324,7 @@ def build_docx_bytes(spec: dict[str, Any]) -> bytes:
 
 def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
     pdf = FPDF()
+    pdf.set_margins(15, 15, 15)
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
@@ -262,6 +340,9 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
             use_khmer_font = True
 
     font_family = "Khmer" if use_khmer_font else "Helvetica"
+    body_size = 10.5 if use_khmer_font else 11.0
+    body_lh = 6.8 if use_khmer_font else 6.0
+    heading_size = 12.5 if use_khmer_font else 13.0
 
     def _clean(value: str) -> str:
         return value if use_khmer_font else _safe_pdf_text(value)
@@ -269,16 +350,17 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
     title = _clean(str(spec.get("title") or "Academic Document").strip())
     subtitle = _clean(str(spec.get("subtitle") or "").strip())
 
-    # Title banner
+    # Title banner with adaptive font size
+    title_size = 14.5 if len(title) > 55 else (16.0 if use_khmer_font else 17.5)
     pdf.set_fill_color(27, 54, 93)
     pdf.set_text_color(255, 255, 255)
-    pdf.set_font(font_family, "B", 18)
-    pdf.multi_cell(pdf.epw, 11, title, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font(font_family, "B", title_size)
+    pdf.multi_cell(pdf.epw, 10, title, fill=True, new_x="LMARGIN", new_y="NEXT")
     if subtitle:
         pdf.set_fill_color(240, 244, 248)
         pdf.set_text_color(70, 80, 95)
-        pdf.set_font(font_family, "I", 11)
-        pdf.multi_cell(pdf.epw, 7, subtitle, fill=True, new_x="LMARGIN", new_y="NEXT")
+        pdf.set_font(font_family, "I", 10.0 if use_khmer_font else 10.5)
+        pdf.multi_cell(pdf.epw, 6.8, subtitle, fill=True, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
     pdf.set_text_color(30, 30, 30)
@@ -288,19 +370,19 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
         heading = _clean(str(sec.get("heading") or "").strip())
         if heading:
             pdf.set_text_color(27, 54, 93)
-            pdf.set_font(font_family, "B", 13)
-            pdf.multi_cell(pdf.epw, 8, heading, new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font(font_family, "B", heading_size)
+            pdf.multi_cell(pdf.epw, 7.8, heading, new_x="LMARGIN", new_y="NEXT")
             pdf.set_text_color(30, 30, 30)
-        pdf.set_font(font_family, "", 11)
+        pdf.set_font(font_family, "", body_size)
         for para in sec.get("paragraphs") or []:
             p_text = _clean(str(para).strip())
             if p_text:
-                pdf.multi_cell(pdf.epw, 6, p_text, new_x="LMARGIN", new_y="NEXT")
+                pdf.multi_cell(pdf.epw, body_lh, p_text, new_x="LMARGIN", new_y="NEXT")
                 pdf.ln(2)
         for bullet in sec.get("bullets") or []:
             b_text = _clean(str(bullet).strip())
             if b_text:
-                pdf.multi_cell(pdf.epw, 6, f"  * {b_text}", new_x="LMARGIN", new_y="NEXT")
+                pdf.multi_cell(pdf.epw, body_lh, f"  * {b_text}", new_x="LMARGIN", new_y="NEXT")
         pdf.ln(2)
 
     for tbl_spec in spec.get("tables") or []:
@@ -313,26 +395,29 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
         tbl_title = _clean(str(tbl_spec.get("title") or "").strip())
         if tbl_title:
             pdf.set_text_color(27, 54, 93)
-            pdf.set_font(font_family, "B", 12)
+            pdf.set_font(font_family, "B", 11.5)
             pdf.multi_cell(pdf.epw, 7, tbl_title, new_x="LMARGIN", new_y="NEXT")
             pdf.set_text_color(30, 30, 30)
-        col_w = pdf.epw / max(1, len(headers))
-        pdf.set_fill_color(27, 54, 93)
-        pdf.set_text_color(255, 255, 255)
-        pdf.set_font(font_family, "B", 10)
-        for h in headers:
-            pdf.cell(col_w, 7, h[:32], border=1, fill=True)
-        pdf.ln()
-        pdf.set_text_color(30, 30, 30)
-        pdf.set_font(font_family, "", 10)
-        for r_idx, row in enumerate(rows):
-            if not isinstance(row, list):
-                continue
-            pdf.set_fill_color(245, 247, 250) if r_idx % 2 == 1 else pdf.set_fill_color(255, 255, 255)
-            for idx in range(len(headers)):
-                val = _clean(str(row[idx])) if idx < len(row) else ""
-                pdf.cell(col_w, 7, val[:32], border=1, fill=True)
-            pdf.ln()
+        table_font_size = 9.0 if len(headers) >= 4 else 9.5
+        pdf.set_font(font_family, "", table_font_size)
+        header_style = FontFace(emphasis="BOLD", color=(255, 255, 255), fill_color=(27, 54, 93))
+        with pdf.table(
+            headings_style=header_style,
+            cell_fill_color=(245, 247, 250),
+            cell_fill_mode="ROWS",
+            line_height=pdf.font_size * 1.6,
+            padding=2,
+        ) as table:
+            hdr_row = table.row()
+            for h in headers:
+                hdr_row.cell(h)
+            for row in rows:
+                if not isinstance(row, list):
+                    continue
+                data_row = table.row()
+                for idx in range(len(headers)):
+                    val = _clean(str(row[idx])) if idx < len(row) else ""
+                    data_row.cell(val)
         pdf.ln(3)
 
     return bytes(pdf.output())
@@ -340,6 +425,8 @@ def build_pdf_bytes(spec: dict[str, Any]) -> bytes:
 
 def build_xlsx_bytes(spec: dict[str, Any]) -> bytes:
     wb = openpyxl.Workbook()
+    has_khmer = _spec_has_khmer(spec)
+    font_name = "Khmer OS Battambang" if has_khmer else "Calibri"
     sheets = spec.get("sheets") or []
     if not sheets:
         sheets = [
@@ -352,8 +439,8 @@ def build_xlsx_bytes(spec: dict[str, Any]) -> bytes:
 
     header_fill = PatternFill(start_color="1B365D", end_color="1B365D", fill_type="solid")
     zebra_fill = PatternFill(start_color="F2F5F9", end_color="F2F5F9", fill_type="solid")
-    header_font = Font(bold=True, color="FFFFFF", size=11)
-    body_font = Font(size=10)
+    header_font = Font(name=font_name, bold=True, color="FFFFFF", size=11)
+    body_font = Font(name=font_name, size=10.5)
     thin = Side(border_style="thin", color="D0D7DE")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
 
@@ -370,6 +457,7 @@ def build_xlsx_bytes(spec: dict[str, Any]) -> bytes:
 
         if headers:
             ws.append(headers)
+            ws.row_dimensions[1].height = 28
             for col_idx in range(1, len(headers) + 1):
                 cell = ws.cell(row=1, column=col_idx)
                 cell.fill = header_fill
@@ -391,24 +479,58 @@ def build_xlsx_bytes(spec: dict[str, Any]) -> bytes:
                 if r_offset % 2 == 1:
                     cell.fill = zebra_fill
 
-        # Auto-fit column widths
+        # Auto-fit column widths first
+        col_widths: dict[int, int] = {}
         for col_idx in range(1, ws.max_column + 1):
-            max_len = 12
+            max_len = 14
             for row_idx in range(1, ws.max_row + 1):
                 val = ws.cell(row=row_idx, column=col_idx).value
                 if val is not None:
-                    max_len = max(max_len, min(50, len(str(val)) + 4))
+                    longest_line = max((len(line) for line in str(val).splitlines()), default=0)
+                    max_len = max(max_len, min(48, longest_line + 5))
+            col_widths[col_idx] = max_len
             ws.column_dimensions[get_column_letter(col_idx)].width = max_len
+
+        # Auto-fit body row heights based on wrapped lines so text is never clipped
+        start_row = 2 if headers else 1
+        line_pt = 18 if has_khmer else 15.5
+        for row_idx in range(start_row, ws.max_row + 1):
+            max_lines = 1
+            for col_idx in range(1, ws.max_column + 1):
+                val = ws.cell(row=row_idx, column=col_idx).value
+                if val is None:
+                    continue
+                width = max(10, col_widths.get(col_idx, 20) - 3)
+                lines = sum(max(1, (len(line) + width - 1) // width) for line in str(val).splitlines())
+                max_lines = max(max_lines, lines)
+            ws.row_dimensions[row_idx].height = max(22, min(180, max_lines * line_pt + 8))
 
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
 
 
+def _best_fit_slide_bullet_size(bullets: list[str], *, has_khmer: bool) -> float:
+    total_chars = sum(len(b) for b in bullets)
+    count = len(bullets)
+    if count <= 4 and total_chars <= 260:
+        size = 20.0
+    elif count <= 6 and total_chars <= 460:
+        size = 17.0
+    elif count <= 8 and total_chars <= 680:
+        size = 14.5
+    else:
+        size = 13.0
+    return size - 1.0 if has_khmer else size
+
+
 def build_pptx_bytes(spec: dict[str, Any]) -> bytes:
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
+
+    has_khmer = _spec_has_khmer(spec)
+    font_name = "Khmer OS Battambang" if has_khmer else "Calibri"
 
     navy = PptxRGBColor(0x1B, 0x36, 0x5D)
     accent = PptxRGBColor(0x2E, 0x86, 0xAB)
@@ -419,7 +541,7 @@ def build_pptx_bytes(spec: dict[str, Any]) -> bytes:
     title = str(spec.get("title") or "Academic Presentation").strip()
     subtitle = str(spec.get("subtitle") or "Prepared with Academic English AI Tutor").strip()
 
-    # Slide 1: Styled Title Slide
+    # Slide 1: Styled Title Slide with adaptive best-fit font size
     blank_layout = prs.slide_layouts[6]
     cover = prs.slides.add_slide(blank_layout)
     bg = cover.shapes.add_shape(1, Inches(0), Inches(0), prs.slide_width, prs.slide_height)
@@ -432,21 +554,25 @@ def build_pptx_bytes(spec: dict[str, Any]) -> bytes:
     bar.fill.fore_color.rgb = accent
     bar.line.fill.background()
 
-    t_box = cover.shapes.add_textbox(Inches(0.8), Inches(1.8), Inches(11.7), Inches(2.5))
+    cover_title_size = 26 if len(title) > 80 else (32 if len(title) > 45 else 38)
+    t_box = cover.shapes.add_textbox(Inches(0.8), Inches(1.7), Inches(11.7), Inches(2.6))
     tf = t_box.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
     p.text = title
-    p.font.size = PptxPt(40)
+    p.font.name = font_name
+    p.font.size = PptxPt(cover_title_size)
     p.font.bold = True
     p.font.color.rgb = white
 
-    s_box = cover.shapes.add_textbox(Inches(0.8), Inches(4.8), Inches(11.7), Inches(1.2))
+    cover_sub_size = 15 if len(subtitle) > 85 else 19
+    s_box = cover.shapes.add_textbox(Inches(0.8), Inches(4.8), Inches(11.7), Inches(1.4))
     sf = s_box.text_frame
     sf.word_wrap = True
     sp = sf.paragraphs[0]
     sp.text = subtitle
-    sp.font.size = PptxPt(20)
+    sp.font.name = font_name
+    sp.font.size = PptxPt(cover_sub_size)
     sp.font.color.rgb = light_sub
 
     # Content Slides
@@ -462,26 +588,32 @@ def build_pptx_bytes(spec: dict[str, Any]) -> bytes:
         hdr.fill.fore_color.rgb = navy
         hdr.line.fill.background()
 
-        h_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.25), Inches(11.9), Inches(0.8))
+        slide_title = str(slide_spec.get("title") or "Key Points").strip()
+        hdr_size = 19 if len(slide_title) > 70 else (22 if len(slide_title) > 45 else 26)
+        h_box = slide.shapes.add_textbox(Inches(0.7), Inches(0.22), Inches(11.9), Inches(0.85))
         hf = h_box.text_frame
         hf.word_wrap = True
         hp = hf.paragraphs[0]
-        hp.text = str(slide_spec.get("title") or "Key Points").strip()
-        hp.font.size = PptxPt(28)
+        hp.text = slide_title
+        hp.font.name = font_name
+        hp.font.size = PptxPt(hdr_size)
         hp.font.bold = True
         hp.font.color.rgb = white
 
-        # Bullets
-        b_box = slide.shapes.add_textbox(Inches(0.8), Inches(1.65), Inches(11.7), Inches(5.2))
+        # Bullets with adaptive best-fit font size & spacing
+        b_box = slide.shapes.add_textbox(Inches(0.8), Inches(1.55), Inches(11.7), Inches(5.45))
         bf = b_box.text_frame
         bf.word_wrap = True
         bullets = [str(b).strip() for b in (slide_spec.get("bullets") or []) if str(b).strip()]
+        bullet_size = _best_fit_slide_bullet_size(bullets, has_khmer=has_khmer)
+        bullet_space = 8 if bullet_size <= 15 else 12
         for b_idx, bullet in enumerate(bullets):
             bp = bf.paragraphs[0] if b_idx == 0 else bf.add_paragraph()
             bp.text = f"•  {bullet}"
-            bp.font.size = PptxPt(20)
+            bp.font.name = font_name
+            bp.font.size = PptxPt(bullet_size)
             bp.font.color.rgb = dark_text
-            bp.space_after = PptxPt(14)
+            bp.space_after = PptxPt(bullet_space)
 
         notes = str(slide_spec.get("notes") or "").strip()
         if notes:
