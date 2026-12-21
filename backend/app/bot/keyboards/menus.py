@@ -8,9 +8,10 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from app.bot.callbacks import LanguageCallback, MenuAction, MenuCallback
 from app.bot.i18n import SUPPORTED_LANGUAGES, t
 
-# Main menu: single all-in-one chat button.
+# Main menu: all-in-one chat + AI model picker.
 MAIN_MENU_ITEMS: list[MenuAction] = [
     MenuAction.CHAT,
+    MenuAction.MODELS,
 ]
 
 

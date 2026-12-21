@@ -10,8 +10,9 @@ from __future__ import annotations
 from html import escape
 
 from aiogram import F, Router
+from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.callbacks import MenuAction, MenuCallback, ModelCallback
@@ -60,7 +61,11 @@ def models_keyboard(lang: str, models: list[AIModel], selected_id: int | None) -
 
 
 async def render_models(
-    event: CallbackQuery, lang: str, user: User, db: AsyncSession, notice: str | None = None
+    event: Message | CallbackQuery,
+    lang: str,
+    user: User,
+    db: AsyncSession,
+    notice: str | None = None,
 ) -> None:
     repo = AIRepository(db)
     usable = await repo.list_usable_models(ModelType.TEXT)
@@ -79,6 +84,11 @@ async def render_models(
         models_keyboard(lang, usable, selected.id if selected else None),
         notice=notice,
     )
+
+
+@router.message(Command("model"))
+async def cmd_models(message: Message, lang: str, user: User, db: AsyncSession) -> None:
+    await render_models(message, lang, user, db)
 
 
 @router.callback_query(MenuCallback.filter(F.action == MenuAction.MODELS))

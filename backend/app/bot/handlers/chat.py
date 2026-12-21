@@ -48,6 +48,10 @@ def chat_actions_keyboard(
                 text=t(lang, "button.new_chat"),
                 callback_data=ChatCallback(action=ChatAction.NEW).pack(),
             ),
+            InlineKeyboardButton(
+                text=t(lang, "button.switch_model"),
+                callback_data=MenuCallback(action=MenuAction.MODELS).pack(),
+            ),
         ]
     ]
     if include_main_menu:

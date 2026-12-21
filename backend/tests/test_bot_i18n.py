@@ -65,5 +65,4 @@ def test_language_keyboard_marks_current_language():
 def test_chat_hub_keyboard_is_minimal():
     keyboard = chat_actions_keyboard("en")
     buttons = [b for row in keyboard.inline_keyboard for b in row]
-    assert len(buttons) == 1
-    assert buttons[0].text == t("en", "button.new_chat")
+    assert [b.text for b in buttons] == [t("en", "button.new_chat"), t("en", "button.switch_model")]

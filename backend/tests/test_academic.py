@@ -125,7 +125,7 @@ def test_academic_keyboard_and_chat_hub_are_minimal():
 
     chat_kb = chat_actions_keyboard("en")
     buttons = [b for row in chat_kb.inline_keyboard for b in row]
-    assert len(buttons) == 1
+    assert len(buttons) == 2
 
 
 def test_combine_with_reply_context():
