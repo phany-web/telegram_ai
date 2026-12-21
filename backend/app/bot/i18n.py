@@ -226,6 +226,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "doc.empty": "⚠️ No readable text was found in this document.",
         "doc.not_found": "This document was not found or has already been deleted.",
         "doc.deleted": "🗑 Document deleted.",
+        "file.generated_caption": "📎 <b>{title}</b>\nFormat: {fmt}",
         "button.summarize": "📝 Summarize",
         "button.my_documents": "📄 My documents",
         "translate.choose": (
@@ -478,6 +479,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "doc.empty": "⚠️ រកមិនឃើញអក្សរដែលអាចអានបាននៅក្នុងឯកសារនេះទេ។",
         "doc.not_found": "រកមិនឃើញឯកសារនេះទេ ឬវាត្រូវបានលុបរួចហើយ។",
         "doc.deleted": "🗑 បានលុបឯកសារ។",
+        "file.generated_caption": "📎 <b>{title}</b>\nប្រភេទឯកសារ៖ {fmt}",
         "button.summarize": "📝 សង្ខេប",
         "button.my_documents": "📄 ឯកសាររបស់ខ្ញុំ",
         "translate.choose": ("🌐 <b>ការបកប្រែ</b>\n\nសូមជ្រើសរើសភាសាគោលដៅ រួចផ្ញើអក្សរដែលអ្នកចង់បកប្រែ៖"),

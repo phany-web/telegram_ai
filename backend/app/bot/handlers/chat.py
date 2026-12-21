@@ -5,9 +5,16 @@ from __future__ import annotations
 from html import escape
 
 from aiogram import F, Router
+from aiogram.enums import ChatAction as TelegramChatAction
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import (
+    BufferedInputFile,
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot.callbacks import ChatAction, ChatCallback, MenuAction, MenuCallback
@@ -27,6 +34,7 @@ from app.repositories.conversations import ConversationRepository
 from app.services.ai.registry import ProviderRegistry
 from app.services.ai.router import AIContentBlockedError, AIRouter, AIUnavailableError
 from app.services.chat import ChatInputError, ChatInputTooLongError, ChatService
+from app.services.documents.generator import FileGenerationService, detect_requested_file_format
 
 router = Router(name="chat")
 
@@ -123,7 +131,35 @@ async def handle_chat_message(
     data = await state.get_data()
     conv_id = data.get("conversation_id") if isinstance(data.get("conversation_id"), int) else None
 
-    user_text = combine_with_reply_context(message, message.text or "")
+    raw_text = message.text or ""
+    user_text = combine_with_reply_context(message, raw_text)
+
+    requested_fmt = detect_requested_file_format(raw_text)
+    if requested_fmt is not None:
+        gen_service = FileGenerationService(db, router=AIRouter(db, registry=ai_registry))
+        try:
+            async with send_typing_loop(
+                message.bot, message.chat.id, action=TelegramChatAction.UPLOAD_DOCUMENT
+            ):
+                generated = await gen_service.generate_from_prompt(user, user_text, file_format=requested_fmt)
+        except AIContentBlockedError:
+            await message.answer(t(lang, "chat.blocked"))
+            return
+        except AIUnavailableError:
+            await message.answer(t(lang, "chat.unavailable"))
+            return
+        caption = t(
+            lang,
+            "file.generated_caption",
+            title=escape(generated.title),
+            fmt=escape(generated.format_label),
+        )
+        await message.answer_document(
+            BufferedInputFile(generated.data, filename=generated.filename),
+            caption=caption,
+        )
+        return
+
     service = ChatService(db, router=AIRouter(db, registry=ai_registry))
     try:
         async with send_typing_loop(message.bot, message.chat.id):
